@@ -219,7 +219,6 @@ function goTo(v) {
   ];
   slides[0].onfinish = stopSlide;
 }
-strip.addEventListener('touchstart', stopSlide, {passive: true}); /* a finger on the page takes over from a slide */
 strip.addEventListener('scroll', () => {
   paintPill();
   const v = strip.scrollLeft > strip.clientWidth / 2 ? 'list' : 'items';
