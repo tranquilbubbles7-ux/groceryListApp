@@ -29,7 +29,8 @@ h1{font-size:22px;font-weight:800;margin:0;letter-spacing:-.01em;flex:1}
 #cnt:not(:empty){margin-left:6px;opacity:.85}
 main{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
 main::-webkit-scrollbar{display:none}
-.pane{flex:0 0 100%;min-width:0;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;padding:4px max(16px,calc((100% - 728px)/2)) 48px}
+.pane{flex:0 0 100%;min-width:0;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;will-change:transform;padding:4px max(16px,calc((100% - 728px)/2)) 48px}
+@media (pointer:coarse){.pane{scrollbar-width:none}.pane::-webkit-scrollbar{display:none}}
 button,input,textarea{font:inherit;color:inherit;touch-action:manipulation}
 a,button,input,textarea,label{-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -165,57 +166,71 @@ const view = () => location.hash === '#list' ? 'list' : 'items';
    The two tabs sit side by side in a sideways-scrolling strip, so swiping is native
    scrolling. The pill follows the strip's position, whether a swipe or a tap moved it. */
 const strip = $('#app');
-let cur = null, stripW = 0;
+let cur = null, stripW = 0, tabBox = null, settleT;
+/* tab sizes are read once and reused, because reading them on every swipe frame forces extra layout work */
+function measureTabs() {
+  const a = $('#tItems'), b = $('#tList');
+  tabBox = {ax: a.offsetLeft, aw: a.offsetWidth, bx: b.offsetLeft, bw: b.offsetWidth};
+}
 function paintPill() {
-  const a = $('#tItems'), b = $('#tList'), p = Math.min(1, Math.max(0, strip.scrollLeft / (strip.clientWidth || 1)));
-  $('#pill').style.transform = `translateX(${a.offsetLeft + (b.offsetLeft - a.offsetLeft) * p}px)`;
-  $('#pill').style.width = `${a.offsetWidth + (b.offsetWidth - a.offsetWidth) * p}px`;
+  const t = tabBox, p = Math.min(1, Math.max(0, strip.scrollLeft / (strip.clientWidth || 1)));
+  $('#pill').style.transform = `translateX(${t.ax + (t.bx - t.ax) * p}px)`;
+  $('#pill').style.width = `${t.aw + (t.bw - t.aw) * p}px`;
 }
 function setCur(v) {
   cur = v;
   $('#tItems').classList.toggle('on', v === 'items');
   $('#tList').classList.toggle('on', v === 'list');
-  $('#pItems').inert = v !== 'items';
-  $('#pList').inert = v !== 'list';
+}
+/* the costlier updates wait until the tabs stop moving, so they can't interrupt a swipe */
+function settle() {
+  $('#pItems').inert = cur !== 'items';
+  $('#pList').inert = cur !== 'list';
   /* replaced rather than added, so the back button leaves the app instead of retracing every swipe */
-  if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
+  if (location.hash !== '#' + cur) history.replaceState(null, '', '#' + cur);
 }
 const leftOf = v => v === 'list' ? strip.clientWidth : 0;
-/* tapped tab changes run on our own timer, because the browser's built-in smooth scroll has a fixed, slower speed */
-const TAB_MS = 250;
-let slide = 0;
+/* A tapped tab jumps to its final position, then the panes and pill animate into place with
+   the browser's animation engine. Unlike stepping the scroll position from script, that runs
+   on the GPU, so other work on the page can't make it stutter. */
+const TAB_MS = 250, TAB_EASE = 'cubic-bezier(.2,.7,.2,1)';
+let slides = [];
 function stopSlide() {
-  if (!slide) return;
-  cancelAnimationFrame(slide); slide = 0;
+  if (!slides.length) return;
+  slides.forEach(s => s.cancel()); slides = [];
   strip.style.scrollSnapType = '';
 }
 function goTo(v) {
+  const panes = [$('#pItems'), $('#pList')], pill = $('#pill');
+  /* read where everything appears right now, which may be part way through a slide */
+  const seenLeft = strip.scrollLeft - new DOMMatrix(getComputedStyle(panes[0]).transform).m41;
+  const pillStyle = getComputedStyle(pill), pillFrom = {transform: pillStyle.transform, width: pillStyle.width};
   stopSlide();
-  const from = strip.scrollLeft, to = leftOf(v);
-  if (from === to) return;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { strip.scrollLeft = to; return; }
-  /* snapping would fight each step of the slide, so it's off until the slide ends */
+  const to = leftOf(v);
+  strip.scrollLeft = to;
+  setCur(v); settle(); paintPill();
+  if (Math.abs(seenLeft - to) < 1 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  /* snap points follow the panes as they move, so snapping is off until the slide ends */
   strip.style.scrollSnapType = 'none';
-  let t0;
-  const step = t => {
-    t0 = t0 === undefined ? t : t0;
-    const p = Math.min(1, (t - t0) / TAB_MS), eased = p < .5 ? 2 * p * p : 1 - Math.pow(2 - 2 * p, 2) / 2;
-    strip.scrollLeft = from + (to - from) * eased;
-    if (p < 1) slide = requestAnimationFrame(step); else stopSlide();
-  };
-  slide = requestAnimationFrame(step);
+  const timing = {duration: TAB_MS, easing: TAB_EASE};
+  slides = [
+    ...panes.map(p => p.animate({transform: [`translateX(${to - seenLeft}px)`, 'translateX(0)']}, timing)),
+    pill.animate({transform: [pillFrom.transform, pill.style.transform], width: [pillFrom.width, pill.style.width]}, timing)
+  ];
+  slides[0].onfinish = stopSlide;
 }
 strip.addEventListener('touchstart', stopSlide, {passive: true}); /* a finger on the page takes over from a slide */
 strip.addEventListener('scroll', () => {
   paintPill();
   const v = strip.scrollLeft > strip.clientWidth / 2 ? 'list' : 'items';
   if (v !== cur) setCur(v);
+  clearTimeout(settleT); settleT = setTimeout(settle, 120);
 }, {passive: true});
 window.addEventListener('resize', () => {
   if (strip.clientWidth !== stripW) { stripW = strip.clientWidth; strip.scrollLeft = leftOf(cur); }
-  paintPill();
+  measureTabs(); paintPill();
 });
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(paintPill);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measureTabs(); paintPill(); });
 
 
 function tile(i) {
@@ -229,7 +244,7 @@ function tile(i) {
 function render() { renderItems(); renderList(); }
 function renderList() {
   $('#cnt').textContent = S.list.reduce((n, x) => n + x.q, 0) || '';
-  paintPill();
+  measureTabs(); paintPill();
   const names = S.list.map(x => { const i = S.items.find(i => i.id === x.id); return i && {...i, q: x.q}; }).filter(Boolean);
   $('#pList').innerHTML = names.length
       ? `<div class="sheet">${names.map(i => `<div class="row"><div class="rt">${esc(i.name)}${i.q > 1 ? `<span class="q">x${i.q}</span>` : ''}${i.note ? `<span class="nt">${esc(i.note)}</span>` : ''}</div><div class="ctl"><button data-act="dec" data-id="${i.id}" aria-label="One fewer ${esc(i.name)}">−</button><button data-act="inc" data-id="${i.id}" aria-label="One more ${esc(i.name)}">+</button></div></div>`).join('')}</div>
@@ -519,14 +534,24 @@ function fitVV() {
 if (vv) { vv.addEventListener('resize', fitVV); vv.addEventListener('scroll', fitVV); fitVV(); }
 
 /* offline support, and a request that the browser not clear this app's data when space runs low */
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  /* the app opens from its saved copy, then checks for a newer one and reloads unless you're mid-edit */
+  navigator.serviceWorker.addEventListener('message', e => {
+    if (e.data !== 'updated' || $('#dlg').open || document.activeElement.matches('input,textarea')) return;
+    location.reload();
+  });
+  window.addEventListener('load', () => {
+    if (navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage('check');
+  });
+}
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
 render();
 stripW = strip.clientWidth;
 strip.scrollLeft = leftOf(view());
-setCur(view());
-paintPill();
+setCur(view()); settle();
+measureTabs(); paintPill();
 </script>
 </body>
 </html>

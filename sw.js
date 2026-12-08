@@ -1,11 +1,11 @@
-/* Keeps the app working offline.
-   App files: use the newest version when online, and the saved copy when offline or
-   when the network takes too long. Publishing a change needs no edit to this file. */
+/* Lets the app open instantly and work offline.
+   App files always come from the saved copy, so opening never waits on the network. Once the
+   page has loaded it asks for a check: if a newer version exists it's saved, and the page
+   reloads to show it. Publishing a change needs no edit to this file. */
 const CACHE = 'groceries-v1';
 const SHELL = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap';
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
-const NETWORK_WAIT_MS = 3000;
 
 /* Fonts are only a nicety: if they can't be saved, the app falls back to a system font. */
 async function saveFonts(cache) {
@@ -34,20 +34,15 @@ self.addEventListener('activate', e => {
   })());
 });
 
-async function appFile(e) {
-  const req = e.request, cache = await caches.open(CACHE);
-  /* the saved copy of the app is stored under './', whichever address opened it */
-  const saved = await cache.match(req.url, {ignoreSearch: req.mode === 'navigate'}) ||
-    (req.mode === 'navigate' ? await cache.match('./') : undefined);
-  /* 'no-cache' checks with the server, so a published change shows on the next open */
-  const net = fetch(req.url, {cache: 'no-cache'}).then(res => {
-    if (res.ok) return cache.put(req.mode === 'navigate' ? './' : req.url, res.clone()).then(() => res);
-    return res;
-  });
-  e.waitUntil(net.catch(() => {}));
-  if (!saved) return net;
-  const late = new Promise(res => setTimeout(() => res(saved), NETWORK_WAIT_MS));
-  return Promise.race([net.then(res => res.ok ? res : saved).catch(() => saved), late]);
+async function appFile(req) {
+  const cache = await caches.open(CACHE);
+  /* the page is stored under './', whichever address opened it */
+  const key = req.mode === 'navigate' ? './' : req.url;
+  const saved = await cache.match(key);
+  if (saved) return saved;
+  const res = await fetch(req);
+  if (res.ok) await cache.put(key, res.clone());
+  return res;
 }
 
 async function fontFile(req) {
@@ -61,7 +56,27 @@ async function fontFile(req) {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
-  if (url.origin === self.location.origin) e.respondWith(appFile(e));
+  if (url.origin === self.location.origin) e.respondWith(appFile(e.request));
   else if (FONT_HOSTS.includes(url.hostname)) e.respondWith(fontFile(e.request));
   /* anything else, such as image links from other sites, goes straight to the network */
+});
+
+/* 'no-cache' asks the server, so a just-published version isn't missed */
+async function checkForUpdate(client) {
+  const cache = await caches.open(CACHE);
+  const old = await cache.match('./');
+  const before = old ? await old.text() : null;
+  const res = await fetch('./', {cache: 'no-cache'});
+  if (!res.ok) return;
+  const page = await res.clone().text();
+  await cache.put('./', res);
+  await Promise.all(SHELL.slice(1).map(async f => {
+    const r = await fetch(f, {cache: 'no-cache'});
+    if (r.ok) await cache.put(f, r);
+  }));
+  if (before !== null && page !== before) client.postMessage('updated');
+}
+
+self.addEventListener('message', e => {
+  if (e.data === 'check') e.waitUntil(checkForUpdate(e.source).catch(() => {}));
 });
