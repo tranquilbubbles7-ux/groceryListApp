@@ -17,6 +17,10 @@
 :root[data-theme="dark"]{--bg:#111912;--surface:#1b2620;--ink:#e8efe9;--mute:#9bab9f;--line:#2e3b33;--accent:#4fc08a;--on-accent:#0c1a12;--danger:#ef7a72;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:border-box}
+/* app behavior: nothing can be selected or dragged, except text in fields you type in */
+*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+img{-webkit-user-drag:none}
 html{height:100dvh;overflow:hidden;overscroll-behavior-y:none}
 body{margin:0;height:100%;overscroll-behavior-y:none;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.35 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
@@ -248,13 +252,14 @@ strip.addEventListener('pointermove', e => {
     if (Math.abs(dx) < LOCK_PX || Math.abs(dx) <= Math.abs(e.clientY - touch.y)) return;
     const at = seenAt();
     stopSlide(); moveStrip(at);
-    drag = {at, trail: [{x: touch.x, t: touch.t}, {x: e.clientX, t: e.timeStamp}]};
+    /* measured from here rather than from the first touch, so the distance it took to get here isn't added as a jump */
+    drag = {at, x0: e.clientX, trail: [{x: touch.x, t: touch.t}, {x: e.clientX, t: e.timeStamp}]};
     dragged = true;
     try { strip.setPointerCapture(e.pointerId); } catch (err) {}
     return;
   }
   drag.trail.push({x: e.clientX, t: e.timeStamp});
-  const f = Math.min(1, Math.max(0, drag.at - (e.clientX - touch.x) / (strip.clientWidth || 1)));
+  const f = Math.min(1, Math.max(0, drag.at - (e.clientX - drag.x0) / (strip.clientWidth || 1)));
   moveStrip(f);
   const v = f > .5 ? 'list' : 'items';
   if (v !== cur) setCur(v);
@@ -519,6 +524,9 @@ async function importBackup(f) {
 $('#bf').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importBackup(f); };
 
 /* ---- events ---- */
+/* no long-press menus or image dragging, except the paste menu in fields you type in */
+document.addEventListener('contextmenu', e => { if (!e.target.matches('input,textarea')) e.preventDefault(); });
+document.addEventListener('dragstart', e => e.preventDefault());
 document.addEventListener('click', e => {
   if (dragged) { dragged = false; return; } /* the end of a swipe isn't a tap */
   if (e.target === $('#dlg')) { $('#dlg').close(); return; }
