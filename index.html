@@ -198,7 +198,7 @@ let slides = [];
 function stopSlide() {
   if (!slides.length) return;
   slides.forEach(s => s.cancel()); slides = [];
-  strip.style.scrollSnapType = '';
+  strip.style.scrollSnapType = strip.style.overflowX = '';
 }
 function goTo(v) {
   const panes = [$('#pItems'), $('#pList')], pill = $('#pill');
@@ -209,17 +209,22 @@ function goTo(v) {
   const to = leftOf(v);
   strip.scrollLeft = to;
   setCur(v); settle(); paintPill();
-  if (Math.abs(seenLeft - to) < 1 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  /* snap points follow the panes as they move, so snapping is off until the slide ends */
+  if (Math.abs(seenLeft - to) < 1) return;
+  /* Snap points follow the panes as they move, so snapping is off until the slide ends.
+     Sideways scrolling is off too, which stops a swipe that's still gliding from overriding this tap. */
   strip.style.scrollSnapType = 'none';
-  const timing = {duration: TAB_MS, easing: TAB_EASE};
+  strip.style.overflowX = 'hidden';
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const timing = {duration: still ? 0 : TAB_MS, easing: TAB_EASE};
   slides = [
     ...panes.map(p => p.animate({transform: [`translateX(${to - seenLeft}px)`, 'translateX(0)']}, timing)),
     pill.animate({transform: [pillFrom.transform, pill.style.transform], width: [pillFrom.width, pill.style.width]}, timing)
   ];
-  slides[0].onfinish = stopSlide;
+  slides[0].onfinish = () => { strip.scrollLeft = leftOf(cur); stopSlide(); };
 }
 strip.addEventListener('scroll', () => {
+  /* during a tapped slide the tap has the final say, so any leftover scrolling is undone */
+  if (slides.length) { if (strip.scrollLeft !== leftOf(cur)) strip.scrollLeft = leftOf(cur); return; }
   paintPill();
   const v = strip.scrollLeft > strip.clientWidth / 2 ? 'list' : 'items';
   if (v !== cur) setCur(v);
