@@ -17,15 +17,19 @@
 :root[data-theme="dark"]{--bg:#111912;--surface:#1b2620;--ink:#e8efe9;--mute:#9bab9f;--line:#2e3b33;--accent:#4fc08a;--on-accent:#0c1a12;--danger:#ef7a72;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+html{height:100dvh;overflow:hidden}
+body{margin:0;height:100%;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.35 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);padding:12px 16px 8px;display:flex;align-items:center;gap:12px;max-width:760px;margin:0 auto}
+header{flex:none;width:100%;background:var(--bg);padding:12px 16px 8px;display:flex;align-items:center;gap:12px;max-width:760px;margin:0 auto}
 h1{font-size:22px;font-weight:800;margin:0;letter-spacing:-.01em;flex:1}
-.tabs{display:flex;background:var(--surface);border-radius:999px;padding:3px}
-.tab{border:0;background:none;color:var(--mute);font:inherit;font-weight:600;padding:10px 16px;border-radius:999px;cursor:pointer;text-decoration:none}
-.tab.on{background:var(--accent);color:var(--on-accent)}
+.tabs{position:relative;display:flex;background:var(--surface);border-radius:999px;padding:3px}
+#pill{position:absolute;top:3px;bottom:3px;left:0;border-radius:999px;background:var(--accent)}
+.tab{position:relative;border:0;background:none;color:var(--mute);font:inherit;font-weight:600;padding:10px 16px;border-radius:999px;cursor:pointer;text-decoration:none;transition:color .2s}
+.tab.on{color:var(--on-accent)}
 #cnt:not(:empty){margin-left:6px;opacity:.85}
-main{max-width:760px;margin:0 auto;padding:4px 16px 48px}
+main{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+main::-webkit-scrollbar{display:none}
+.pane{flex:0 0 100%;min-width:0;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;padding:4px max(16px,calc((100% - 728px)/2)) 48px}
 button,input,textarea{font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .btn{display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 14px;min-height:42px;border-radius:10px;font-weight:600;cursor:pointer;text-decoration:none}
@@ -79,7 +83,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .ctl button{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--ink);font-weight:800;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
 @media (max-width:520px){
  header{padding:10px 12px 6px}
- main{padding:4px 12px 40px}
+ .pane{padding:4px 12px 40px}
  .grid{grid-template-columns:repeat(4,1fr);gap:6px}
  .pick{padding:3px 3px 6px;gap:4px}
  .nm{font-size:12px;padding:0}
@@ -96,11 +100,12 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <header>
   <h1>Groceries</h1>
   <nav class="tabs">
+    <span id="pill"></span>
     <a class="tab" id="tItems" href="#items">Items</a>
     <a class="tab" id="tList" href="#list">List<span id="cnt"></span></a>
   </nav>
 </header>
-<main id="app"></main>
+<main id="app"><section class="pane" id="pItems"></section><section class="pane" id="pList"></section></main>
 
 <dialog id="dlg">
   <div class="dbody">
@@ -155,6 +160,41 @@ function persist() {
 }
 const view = () => location.hash === '#list' ? 'list' : 'items';
 
+/* ---- tabs ----
+   The two tabs sit side by side in a sideways-scrolling strip, so swiping is native
+   scrolling. The pill follows the strip's position, whether a swipe or a tap moved it. */
+const strip = $('#app');
+let cur = null, stripW = 0;
+function paintPill() {
+  const a = $('#tItems'), b = $('#tList'), p = Math.min(1, Math.max(0, strip.scrollLeft / (strip.clientWidth || 1)));
+  $('#pill').style.transform = `translateX(${a.offsetLeft + (b.offsetLeft - a.offsetLeft) * p}px)`;
+  $('#pill').style.width = `${a.offsetWidth + (b.offsetWidth - a.offsetWidth) * p}px`;
+}
+function setCur(v) {
+  cur = v;
+  $('#tItems').classList.toggle('on', v === 'items');
+  $('#tList').classList.toggle('on', v === 'list');
+  $('#pItems').inert = v !== 'items';
+  $('#pList').inert = v !== 'list';
+  /* replaced rather than added, so the back button leaves the app instead of retracing every swipe */
+  if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
+}
+const leftOf = v => v === 'list' ? strip.clientWidth : 0;
+function goTo(v) {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  strip.scrollTo({left: leftOf(v), behavior: still ? 'auto' : 'smooth'});
+}
+strip.addEventListener('scroll', () => {
+  paintPill();
+  const v = strip.scrollLeft > strip.clientWidth / 2 ? 'list' : 'items';
+  if (v !== cur) setCur(v);
+}, {passive: true});
+window.addEventListener('resize', () => {
+  if (strip.clientWidth !== stripW) { stripW = strip.clientWidth; strip.scrollLeft = leftOf(cur); }
+  paintPill();
+});
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(paintPill);
+
 
 function tile(i) {
   const en = S.list.find(x => x.id === i.id), on = !!en;
@@ -164,24 +204,22 @@ function tile(i) {
     <button class="ed" data-act="edit" data-id="${i.id}" aria-label="Edit ${esc(i.name)}">✎</button></div>`;
 }
 
-function render() {
-  const v = view(), app = $('#app');
-  $('#tItems').classList.toggle('on', v === 'items');
-  $('#tList').classList.toggle('on', v === 'list');
+function render() { renderItems(); renderList(); }
+function renderList() {
   $('#cnt').textContent = S.list.reduce((n, x) => n + x.q, 0) || '';
-  if (v === 'list') {
-    const names = S.list.map(x => { const i = S.items.find(i => i.id === x.id); return i && {...i, q: x.q}; }).filter(Boolean);
-    app.innerHTML = names.length
+  paintPill();
+  const names = S.list.map(x => { const i = S.items.find(i => i.id === x.id); return i && {...i, q: x.q}; }).filter(Boolean);
+  $('#pList').innerHTML = names.length
       ? `<div class="sheet">${names.map(i => `<div class="row"><div class="rt">${esc(i.name)}${i.q > 1 ? `<span class="q">x${i.q}</span>` : ''}${i.note ? `<span class="nt">${esc(i.note)}</span>` : ''}</div><div class="ctl"><button data-act="dec" data-id="${i.id}" aria-label="One fewer ${esc(i.name)}">−</button><button data-act="inc" data-id="${i.id}" aria-label="One more ${esc(i.name)}">+</button></div></div>`).join('')}</div>
          <div class="bar"><button class="btn" data-act="save">${canSend ? 'Send list' : 'Save list'}</button><button class="btn ghost" data-act="clear">Clear list</button></div>`
       : `<div class="empty"><p>Your list is empty.</p><a class="btn primary" href="#items">Pick items</a></div>`;
-    return;
-  }
+}
+function renderItems() {
   const items = S.items
     .filter(i => i.name.toLowerCase().includes(q.toLowerCase()))
     .sort((a, b) => cmp(a.name, b.name));
   const had = document.activeElement && document.activeElement.id === 'q';
-  app.innerHTML = `<div class="tools"><input id="q" type="text" placeholder="Search items" value="${esc(q)}" autocomplete="off"><button class="btn primary" data-act="new">New item</button></div>
+  $('#pItems').innerHTML = `<div class="tools"><input id="q" type="text" placeholder="Search items" value="${esc(q)}" autocomplete="off"><button class="btn primary" data-act="new">New item</button></div>
     ${items.length ? `<div class="grid">${items.map(tile).join('')}</div>`
       : `<div class="empty"><p>${S.items.length ? 'No items match.' : 'No items yet. Add what you buy often, then tap it to put it on your list.'}</p></div>`}
     <div class="bar">${S.items.length ? '<button class="btn ghost" data-act="export">Back up items</button>' : ''}<button class="btn ghost" data-act="import">Restore backup</button></div>`;
@@ -402,9 +440,18 @@ $('#bf').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if 
 /* ---- events ---- */
 document.addEventListener('click', e => {
   if (e.target === $('#dlg')) { $('#dlg').close(); return; }
+  const link = e.target.closest('a[href^="#"]');
+  if (link) { e.preventDefault(); goTo(link.hash === '#list' ? 'list' : 'items'); return; }
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act, id = b.dataset.id;
-  if (a === 'toggle') { S.list = S.list.some(x => x.id === id) ? S.list.filter(x => x.id !== id) : [...S.list, {id, q: 1}]; persist(); render(); }
+  if (a === 'toggle') {
+    const on = !S.list.some(x => x.id === id);
+    S.list = on ? [...S.list, {id, q: 1}] : S.list.filter(x => x.id !== id);
+    persist();
+    /* only this tile changes, so the other tiles and their photos aren't rebuilt */
+    b.closest('.tile').classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+    renderList();
+  }
   else if (a === 'inc' || a === 'dec') {
     const en = S.list.find(x => x.id === id);
     if (en) { en.q = Math.min(99, en.q + (a === 'inc' ? 1 : -1)); if (en.q < 1) S.list = S.list.filter(x => x !== en); persist(); render(); }
@@ -417,7 +464,7 @@ document.addEventListener('click', e => {
   else if (a === 'edit') openDlg(id);
 });
 document.addEventListener('input', e => {
-  if (e.target.id === 'q') { q = e.target.value; render(); }
+  if (e.target.id === 'q') { q = e.target.value; renderItems(); }
   else if (e.target.id === 'nm') { syncSave(); if ($('#nm').value.trim()) $('#ne').textContent = ''; }
   else if (e.target.id === 'nt') fitNote();
 });
@@ -438,7 +485,7 @@ $('#del').onclick = () => {
   S.items = S.items.filter(i => i.id !== draft.id); S.list = S.list.filter(x => x.id !== draft.id);
   persist(); $('#dlg').close(); render();
 };
-window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => goTo(view()));
 
 /* keep the item editor inside the visible area when the phone keyboard is open */
 const vv = window.visualViewport;
@@ -454,6 +501,10 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
 render();
+stripW = strip.clientWidth;
+strip.scrollLeft = leftOf(view());
+setCur(view());
+paintPill();
 </script>
 </body>
 </html>
