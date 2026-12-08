@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Grocery list</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3ea;--surface:#fff;--ink:#1c2a21;--mute:#667568;--line:#d6ddd2;--accent:#1f6f4a;--on-accent:#fff;--danger:#b3322b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111912;--surface:#1b2620;--ink:#e8efe9;--mute:#9bab9f;--line:#2e3b33;--accent:#4fc08a;--on-accent:#0c1a12;--danger:#ef7a72;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111912;--surface:#1b2620;--ink:#e8efe9;--mute:#9bab9f;--line:#2e3b33;--accent:#4fc08a;--on-accent:#0c1a12;--danger:#ef7a72;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);padding:12px 16px 8px;display:flex;align-items:center;gap:12px;max-width:760px;margin:0 auto}
+h1{font-size:22px;font-weight:800;margin:0;letter-spacing:-.01em;flex:1}
+.tabs{display:flex;background:var(--surface);border-radius:999px;padding:3px}
+.tab{border:0;background:none;color:var(--mute);font:inherit;font-weight:600;padding:10px 16px;border-radius:999px;cursor:pointer;text-decoration:none}
+.tab.on{background:var(--accent);color:var(--on-accent)}
+#cnt:not(:empty){margin-left:6px;opacity:.85}
+main{max-width:760px;margin:0 auto;padding:4px 16px 48px}
+button,input,textarea{font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 14px;min-height:42px;border-radius:10px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.ghost{background:none}
+.btn.danger{color:var(--danger);border-color:transparent;background:none}
+.tools{display:flex;gap:8px;margin:6px 0 10px}
+input[type=text],input[type=url],textarea{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:11px 12px}
+textarea{display:block;width:100%;resize:none;overflow:hidden;line-height:1.35}
+.btn.primary[aria-disabled="true"]{background:var(--line);border-color:var(--line);color:var(--mute);cursor:not-allowed}
+#ne{color:var(--danger);font-weight:600;font-size:14px;text-align:right}
+#ne:empty{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.tile{position:relative}
+.pick{width:100%;display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--surface);border:2px solid transparent;border-radius:14px;padding:6px 6px 9px;cursor:pointer}
+.tile.on .pick{border-color:var(--accent)}
+.ph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--line);display:grid;place-items:center}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph b{font-size:34px;color:var(--mute);font-weight:800}
+.ck{position:absolute;right:6px;bottom:6px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-size:14px;opacity:0;transform:scale(.6);transition:opacity .15s,transform .15s}
+.tile.on .ck{opacity:1;transform:none}
+.nm{font-weight:600;font-size:14px;line-height:1.2;overflow-wrap:anywhere;padding:0 2px}
+.ed{position:absolute;top:13px;right:13px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;display:grid;place-items:center;font-size:15px}
+.sheet{background:var(--surface);border-radius:16px;padding:4px 16px;max-width:440px;margin:6px auto 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:18px;line-height:1.25;font-weight:600}
+.row:last-child{border-bottom:0}
+.bar{max-width:440px;margin:12px auto 0;display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--mute);font-size:14px}
+.empty{text-align:center;color:var(--mute);padding:48px 0;display:grid;gap:14px;justify-items:center}
+.mute{color:var(--mute);font-size:14px}
+dialog{border:0;border-radius:18px;padding:0;width:min(440px,calc(100% - 24px));background:var(--surface);color:var(--ink);max-height:calc(100% - 24px)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dbody{padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:14px}
+.dbody h2{margin:0;font-size:20px}
+.fl{display:grid;gap:5px;font-weight:600;font-size:14px}
+.imgrow{display:flex;gap:12px;align-items:center}
+.pv{width:84px;height:84px;border-radius:12px;background:var(--line);display:grid;place-items:center;overflow:hidden;color:var(--mute);font-size:13px;flex:none}
+.pv img{width:100%;height:100%;object-fit:cover}
+.imgbtns{display:flex;flex-wrap:wrap;gap:6px}
+.addst{display:flex;gap:8px}
+.dfoot{display:flex;gap:8px;align-items:center}
+.sp{flex:1}
+#us:empty{display:none}
+#dt:focus{outline:none}
+.ph:has(img),.pv:has(img){background:var(--bg)}
+.ed{font-size:12px}
+.ed::after{content:"";position:absolute;inset:-10px}
+.q{margin-left:7px;color:var(--accent);font-weight:800}
+.nt{display:block;font-size:13px;font-weight:400;line-height:1.2;color:var(--mute);margin-top:1px}
+.rt{min-width:0;overflow-wrap:anywhere}
+.ctl{display:flex;gap:6px;flex:none;margin:-4px 0}
+.ctl button{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--ink);font-weight:800;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+@media (max-width:520px){
+ header{padding:10px 12px 6px}
+ main{padding:4px 12px 40px}
+ .grid{grid-template-columns:repeat(4,1fr);gap:6px}
+ .pick{padding:3px 3px 6px;gap:4px}
+ .nm{font-size:12px;padding:0}
+ .ph b{font-size:26px}
+ .ed{top:9px;right:9px;width:20px;height:20px;font-size:10px}
+ dialog{margin:calc(10px + var(--vvt,0px)) auto auto;width:calc(100% - 20px);max-width:none;border-radius:18px;max-height:calc(var(--vvh,100dvh) - 20px);overflow-y:auto;overscroll-behavior:contain}
+ .dfoot{flex-wrap:wrap}
+}
+[hidden]{display:none!important}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:50;font-weight:600;max-width:90%}
+</style>
+</head>
+<body>
+<header>
+  <h1>Groceries</h1>
+  <nav class="tabs">
+    <a class="tab" id="tItems" href="#items">Items</a>
+    <a class="tab" id="tList" href="#list">List<span id="cnt"></span></a>
+  </nav>
+</header>
+<main id="app"></main>
+
+<dialog id="dlg">
+  <div class="dbody">
+    <h2 id="dt" tabindex="-1" autofocus>New item</h2>
+    <label class="fl">Name *<input id="nm" type="text" autocomplete="off" maxlength="60" aria-required="true"></label>
+    <textarea id="nt" rows="1" maxlength="80" placeholder="Note" aria-label="Note" enterkeyhint="done"></textarea>
+    <div class="imgrow">
+      <div class="pv" id="pv"></div>
+      <div class="imgbtns">
+        <label class="btn">Choose photo<input id="fi" type="file" accept="image/*" hidden></label>
+        <button class="btn" id="pastebtn" type="button">Paste photo</button>
+        <button class="btn ghost" id="rmimg" type="button">Remove photo</button>
+      </div>
+    </div>
+    <div class="addst">
+      <input id="iu" type="url" inputmode="url" placeholder="Or paste an image link" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button class="btn" id="useu" type="button">Use link</button>
+    </div>
+    <div class="mute" id="us" role="status"></div>
+    <div id="ne" role="alert"></div>
+    <div class="dfoot">
+      <button class="btn danger" id="del" type="button">Delete item</button>
+      <span class="sp"></span>
+      <button class="btn ghost" id="cancel" type="button">Cancel</button>
+      <button class="btn primary" id="saveb" type="button" aria-disabled="true">Save</button>
+    </div>
+  </div>
+</dialog>
+<div id="toast" hidden></div>
+<input id="bf" type="file" hidden>
+
+<script>
+const KEY = 'grocery-list-v1';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const cmp = (a, b) => a.localeCompare(b, undefined, {sensitivity: 'base'});
+
+function load() {
+  try { const r = localStorage.getItem(KEY); if (r) { const d = JSON.parse(r); if (d && Array.isArray(d.items)) return {items: d.items, list: (d.list || []).map(x => typeof x === 'string' ? {id: x, q: 1} : x)}; } } catch (e) {}
+  return {items: [], list: []};
+}
+let S = load(), q = '', draft = null, tt;
+
+function toast(m) {
+  const t = $('#toast'); t.textContent = m; t.hidden = false;
+  clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 4500);
+}
+function persist() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) { toast('Couldn’t save. Storage is full or blocked; try removing some photos.'); }
+}
+const view = () => location.hash === '#list' ? 'list' : 'items';
+
+
+function tile(i) {
+  const en = S.list.find(x => x.id === i.id), on = !!en;
+  const ph = i.img ? `<img src="${esc(i.img)}" alt="" referrerpolicy="no-referrer">` : `<b>${esc(i.name.trim().charAt(0).toUpperCase())}</b>`;
+  return `<div class="tile ${on ? 'on' : ''}">
+    <button class="pick" data-act="toggle" data-id="${i.id}" aria-pressed="${on}"><span class="ph">${ph}</span><span class="nm">${esc(i.name)}</span></button>
+    <button class="ed" data-act="edit" data-id="${i.id}" aria-label="Edit ${esc(i.name)}">✎</button></div>`;
+}
+
+function render() {
+  const v = view(), app = $('#app');
+  $('#tItems').classList.toggle('on', v === 'items');
+  $('#tList').classList.toggle('on', v === 'list');
+  $('#cnt').textContent = S.list.reduce((n, x) => n + x.q, 0) || '';
+  if (v === 'list') {
+    const names = S.list.map(x => { const i = S.items.find(i => i.id === x.id); return i && {...i, q: x.q}; }).filter(Boolean);
+    app.innerHTML = names.length
+      ? `<div class="sheet">${names.map(i => `<div class="row"><div class="rt">${esc(i.name)}${i.q > 1 ? `<span class="q">x${i.q}</span>` : ''}${i.note ? `<span class="nt">${esc(i.note)}</span>` : ''}</div><div class="ctl"><button data-act="dec" data-id="${i.id}" aria-label="One fewer ${esc(i.name)}">−</button><button data-act="inc" data-id="${i.id}" aria-label="One more ${esc(i.name)}">+</button></div></div>`).join('')}</div>
+         <div class="bar"><button class="btn" data-act="save">Save list</button><button class="btn ghost" data-act="clear">Clear list</button></div>`
+      : `<div class="empty"><p>Your list is empty.</p><a class="btn primary" href="#items">Pick items</a></div>`;
+    return;
+  }
+  const items = S.items
+    .filter(i => i.name.toLowerCase().includes(q.toLowerCase()))
+    .sort((a, b) => cmp(a.name, b.name));
+  const had = document.activeElement && document.activeElement.id === 'q';
+  app.innerHTML = `<div class="tools"><input id="q" type="text" placeholder="Search items" value="${esc(q)}" autocomplete="off"><button class="btn primary" data-act="new">New item</button></div>
+    ${items.length ? `<div class="grid">${items.map(tile).join('')}</div>`
+      : `<div class="empty"><p>${S.items.length ? 'No items match.' : 'No items yet. Add what you buy often, then tap it to put it on your list.'}</p></div>`}
+    <div class="bar">${S.items.length ? '<button class="btn ghost" data-act="export">Back up items</button>' : ''}<button class="btn ghost" data-act="import">Restore backup</button></div>`;
+  if (had) { const el = $('#q'); el.focus(); el.setSelectionRange(q.length, q.length); }
+}
+
+/* ---- item dialog ---- */
+function openDlg(id) {
+  const it = S.items.find(i => i.id === id);
+  draft = it ? {id, name: it.name, img: it.img || ''} : {id: null, name: '', img: ''};
+  $('#dt').textContent = it ? 'Edit item' : 'New item';
+  $('#nm').value = draft.name; $('#nt').value = it ? (it.note || '') : ''; $('#iu').value = ''; $('#us').textContent = ''; $('#ne').textContent = ''; syncSave();
+  const d = $('#del'); d.hidden = !it; d.textContent = 'Delete item'; delete d.dataset.arm;
+  paintDlg(); $('#dlg').showModal(); fitNote();
+  if (it) $('#dt').focus(); else $('#nm').focus();
+}
+function paintDlg() {
+  $('#pv').innerHTML = draft.img ? `<img src="${esc(draft.img)}" alt="" referrerpolicy="no-referrer">` : '<span>No photo</span>';
+  $('#rmimg').hidden = !draft.img;
+}
+function fitNote() { const n = $('#nt'); n.style.height = 'auto'; n.style.height = (n.scrollHeight + 3) + 'px'; }
+let neT;
+function syncSave() { $('#saveb').setAttribute('aria-disabled', $('#nm').value.trim() ? 'false' : 'true'); }
+function nameError() {
+  const e = $('#ne'); e.textContent = 'Item name is required';
+  clearTimeout(neT); neT = setTimeout(() => e.textContent = '', 2500);
+}
+function saveDlg() {
+  const name = $('#nm').value.trim();
+  if (!name) { nameError(); return; }
+  if (draft.id) Object.assign(S.items.find(i => i.id === draft.id), {name, note: $('#nt').value.trim(), img: draft.img});
+  else S.items.push({id: uid(), name, note: $('#nt').value.trim(), img: draft.img});
+  persist(); $('#dlg').close(); render();
+}
+function thumb(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const out = shrink(im); URL.revokeObjectURL(url); res(out); };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(); };
+    im.src = url;
+  });
+}
+
+function loadImg(url, cors) {
+  return new Promise((res, rej) => {
+    const im = new Image();
+    if (cors) im.crossOrigin = 'anonymous';
+    im.referrerPolicy = 'no-referrer';
+    im.onload = () => res(im); im.onerror = rej;
+    im.src = url;
+  });
+}
+function shrink(im) {
+  const r = Math.min(1, 240 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(im.naturalWidth * r)); c.height = Math.max(1, Math.round(im.naturalHeight * r));
+  c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+  const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  let alpha = false;
+  for (let k = 3; k < d.length; k += 4) if (d[k] < 250) { alpha = true; break; }
+  if (alpha) { const w = c.toDataURL('image/webp', .85); return w.startsWith('data:image/webp') ? w : c.toDataURL('image/png'); }
+  return c.toDataURL('image/jpeg', .8);
+}
+async function useLink() {
+  let u = $('#iu').value.trim(); if (!u) return;
+  const say = m => $('#us').textContent = m;
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u;
+  if (!/^https?:\/\//i.test(u)) { say('Use a link that starts with http or https.'); return; }
+  const b = $('#useu'); b.disabled = true; b.textContent = 'Loading…'; say('');
+  try {
+    try { draft.img = shrink(await loadImg(u, true)); say('Photo added.'); }
+    catch (e) { await loadImg(u, false); draft.img = u; say('Added as a link. It will disappear if that site removes the image.'); }
+    $('#iu').value = ''; paintDlg();
+  } catch (e) { say('Couldn’t load an image from that link. Try opening the image by itself and copying that address.'); }
+  b.disabled = false; b.textContent = 'Use link';
+}
+
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function wrapText(x, text, maxW) {
+  const lines = []; let cur = '';
+  for (const word of text.split(/\s+/)) {
+    const t = cur ? cur + ' ' + word : word;
+    if (cur && x.measureText(t).width > maxW) { lines.push(cur); cur = word; } else cur = t;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+/* draws the compact list (names, quantities, notes) onto a canvas and returns a PNG blob */
+async function listBlob() {
+  const rows = S.list.map(e => { const i = S.items.find(i => i.id === e.id); return i && {name: i.name, note: i.note || '', q: e.q}; }).filter(Boolean);
+  const cs = getComputedStyle(document.documentElement), col = n => cs.getPropertyValue(n).trim();
+  const ff = getComputedStyle(document.body).fontFamily;
+  try { await Promise.all([400, 600, 800].map(w => document.fonts.load(`${w} 16px "Bricolage Grotesque"`))); } catch (e) {}
+  const s = 3, W = 440, pad = 16, maxW = W - pad * 2, NL = 22.5, TL = 15.6;
+  const nameF = `600 18px ${ff}`, noteF = `400 13px ${ff}`, qF = `800 18px ${ff}`;
+  const c = document.createElement('canvas'), x = c.getContext('2d');
+  let H = 4;
+  const laid = rows.map(r => {
+    x.font = nameF;
+    const nl = wrapText(x, r.name, maxW), qt = r.q > 1 ? 'x' + r.q : '';
+    let qNew = false;
+    if (qt) { const lw = x.measureText(nl[nl.length - 1]).width; x.font = qF; qNew = lw + 7 + x.measureText(qt).width > maxW; }
+    x.font = noteF;
+    const tl = r.note ? wrapText(x, r.note, maxW) : [];
+    const h = 6 + (nl.length + (qNew ? 1 : 0)) * NL + (tl.length ? 1 + tl.length * TL : 0) + 6 + 1;
+    const row = {nl, qt, qNew, tl, h}; H += h; return row;
+  });
+  H += 4;
+  c.width = W * s; c.height = Math.ceil(H * s);
+  x.scale(s, s);
+  x.fillStyle = col('--surface'); x.fillRect(0, 0, W, Math.ceil(H));
+  x.textBaseline = 'middle';
+  let y = 4;
+  laid.forEach((r, idx) => {
+    let top = y + 6;
+    r.nl.forEach((line, k) => {
+      const cy = top + NL / 2;
+      x.font = nameF; x.fillStyle = col('--ink'); x.fillText(line, pad, cy);
+      if (r.qt && !r.qNew && k === r.nl.length - 1) {
+        const lw = x.measureText(line).width;
+        x.font = qF; x.fillStyle = col('--accent'); x.fillText(r.qt, pad + lw + 7, cy);
+      }
+      top += NL;
+    });
+    if (r.qNew) { x.font = qF; x.fillStyle = col('--accent'); x.fillText(r.qt, pad, top + NL / 2); top += NL; }
+    if (r.tl.length) {
+      top += 1; x.font = noteF; x.fillStyle = col('--mute');
+      r.tl.forEach(line => { x.fillText(line, pad, top + TL / 2); top += TL; });
+    }
+    if (idx < laid.length - 1) { x.fillStyle = col('--line'); x.fillRect(pad, y + r.h - 1, maxW, 1); }
+    y += r.h;
+  });
+  return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(), 'image/png'));
+}
+async function saveList() {
+  let blob;
+  try { blob = await listBlob(); } catch (e) { toast('Couldn’t make the image.'); return; }
+  const file = new File([blob], 'grocery-list.png', {type: 'image/png'});
+  if (isIOS && navigator.canShare && navigator.canShare({files: [file]})) {
+    try { await navigator.share({files: [file]}); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'grocery-list.png';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast('List image saved to your downloads.');
+}
+
+async function useFile(f) {
+  try { draft.img = await thumb(f); paintDlg(); $('#us').textContent = ''; }
+  catch (err) { $('#us').textContent = 'Couldn’t read that image. Try a JPG or PNG.'; }
+}
+/* paste an image with Ctrl/Cmd+V (or the system paste menu) while the editor is open */
+document.addEventListener('paste', e => {
+  if (!$('#dlg').open) return;
+  const f = [...((e.clipboardData && e.clipboardData.files) || [])].find(x => x.type.startsWith('image/'));
+  if (f) { e.preventDefault(); useFile(f); }
+});
+/* "Paste photo" button reads the clipboard directly (asks permission the first time) */
+if (!(navigator.clipboard && navigator.clipboard.read)) $('#pastebtn').hidden = true;
+$('#pastebtn').onclick = async () => {
+  const say = m => $('#us').textContent = m;
+  try {
+    for (const it of await navigator.clipboard.read()) {
+      const t = it.types.find(x => x.startsWith('image/'));
+      if (t) { useFile(await it.getType(t)); return; }
+    }
+    say('No image on the clipboard. Copy an image first.');
+  } catch (e) { say('Couldn’t read the clipboard. Allow clipboard access and try again.'); }
+};
+
+/* ---- backup and restore ---- */
+function exportBackup() {
+  const stamp = new Date().toLocaleDateString('en-CA');
+  const blob = new Blob([JSON.stringify({app: 'grocery-list', version: 1, items: S.items, list: S.list})], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = `grocery-backup-${stamp}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast('Backup saved to your downloads.');
+}
+/* returns clean {items, list}, or null if this isn't a valid backup. Ids and image sources are checked because they reach the page's HTML. */
+function parseBackup(text) {
+  let d;
+  try { d = JSON.parse(text); } catch (e) { return null; }
+  if (!d || d.app !== 'grocery-list' || !Array.isArray(d.items) || !Array.isArray(d.list)) return null;
+  const ids = new Set();
+  for (const i of d.items) {
+    if (!i || typeof i.id !== 'string' || !/^[\w-]+$/.test(i.id) || ids.has(i.id)) return null;
+    if (typeof i.name !== 'string' || !i.name.trim()) return null;
+    if (i.note != null && typeof i.note !== 'string') return null;
+    if (i.img != null && (typeof i.img !== 'string' || (i.img && !/^(data:image\/|https?:\/\/)/i.test(i.img)))) return null;
+    ids.add(i.id);
+  }
+  const seen = new Set(), list = [];
+  for (const x of d.list) {
+    if (!x || !ids.has(x.id) || seen.has(x.id)) continue;
+    seen.add(x.id);
+    list.push({id: x.id, q: Math.min(99, Math.max(1, Math.round(Number(x.q)) || 1))});
+  }
+  return {items: d.items.map(({id, name, note, img}) => ({id, name, note: note || '', img: img || ''})), list};
+}
+async function importBackup(f) {
+  let next;
+  try { next = parseBackup(await f.text()); } catch (e) {}
+  if (!next) { toast('That file isn’t a grocery list backup.'); return; }
+  const n = next.items.length, plural = c => `${c} item${c === 1 ? '' : 's'}`;
+  if (S.items.length && !confirm(`Replace your ${plural(S.items.length)} with the ${plural(n)} in this backup? Your current items and list will be lost.`)) return;
+  /* written before S changes, so a failed save leaves the current data untouched */
+  try { localStorage.setItem(KEY, JSON.stringify(next)); }
+  catch (e) { toast('Couldn’t restore. Storage is full or blocked.'); return; }
+  S = next; q = ''; render();
+  toast(`Restored ${plural(n)}.`);
+}
+$('#bf').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importBackup(f); };
+
+/* ---- events ---- */
+document.addEventListener('click', e => {
+  if (e.target === $('#dlg')) { $('#dlg').close(); return; }
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act, id = b.dataset.id;
+  if (a === 'toggle') { S.list = S.list.some(x => x.id === id) ? S.list.filter(x => x.id !== id) : [...S.list, {id, q: 1}]; persist(); render(); }
+  else if (a === 'inc' || a === 'dec') {
+    const en = S.list.find(x => x.id === id);
+    if (en) { en.q = Math.min(99, en.q + (a === 'inc' ? 1 : -1)); if (en.q < 1) S.list = S.list.filter(x => x !== en); persist(); render(); }
+  }
+  else if (a === 'clear') { S.list = []; persist(); render(); }
+  else if (a === 'save') saveList();
+  else if (a === 'export') exportBackup();
+  else if (a === 'import') $('#bf').click();
+  else if (a === 'new') openDlg(null);
+  else if (a === 'edit') openDlg(id);
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') { q = e.target.value; render(); }
+  else if (e.target.id === 'nm') { syncSave(); if ($('#nm').value.trim()) $('#ne').textContent = ''; }
+  else if (e.target.id === 'nt') fitNote();
+});
+$('#useu').onclick = useLink;
+$('#iu').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); useLink(); } };
+$('#saveb').onclick = saveDlg;
+$('#cancel').onclick = () => $('#dlg').close();
+$('#nm').onkeydown = e => { if (e.key === 'Enter') saveDlg(); };
+$('#nt').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); saveDlg(); } };
+$('#rmimg').onclick = () => { draft.img = ''; paintDlg(); };
+$('#fi').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { draft.img = await thumb(f); paintDlg(); } catch (err) { $('#us').textContent = 'Couldn’t read that image. Try a JPG or PNG.'; }
+};
+$('#del').onclick = () => {
+  const b = $('#del');
+  if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = 'Tap again to delete'; return; }
+  S.items = S.items.filter(i => i.id !== draft.id); S.list = S.list.filter(x => x.id !== draft.id);
+  persist(); $('#dlg').close(); render();
+};
+window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+
+/* keep the item editor inside the visible area when the phone keyboard is open */
+const vv = window.visualViewport;
+function fitVV() {
+  if (!vv) return;
+  const r = document.documentElement.style;
+  r.setProperty('--vvh', vv.height + 'px'); r.setProperty('--vvt', vv.offsetTop + 'px');
+}
+if (vv) { vv.addEventListener('resize', fitVV); vv.addEventListener('scroll', fitVV); fitVV(); }
+
+render();
+</script>
+</body>
+</html>
