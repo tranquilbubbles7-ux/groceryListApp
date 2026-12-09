@@ -341,9 +341,32 @@ function tile(i) {
 }
 
 function render() { renderItems(); renderList(); }
-function renderList() {
+function showCount() {
   $('#cnt').textContent = S.list.reduce((n, x) => n + x.q, 0) || '';
   measureTabs(); paintPill();
+}
+/* A removed row starts leaving at once, tinted red, while the rows below close the gap.
+   The list is only redrawn when no row is still leaving, so quick removals don't cut each other short. */
+const ROW_OUT_MS = 220;
+let rowsLeaving = 0;
+function collapseRow(row) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return renderList();
+  row.inert = true;
+  row.style.overflow = 'hidden';
+  rowsLeaving++;
+  row.animate({
+    height: [row.offsetHeight + 'px', '0px'],
+    paddingTop: [getComputedStyle(row).paddingTop, '0px'],
+    paddingBottom: [getComputedStyle(row).paddingBottom, '0px'],
+    borderBottomWidth: [getComputedStyle(row).borderBottomWidth, '0px'],
+    opacity: [1, 0],
+    backgroundColor: ['color-mix(in srgb, var(--minus) 30%, transparent)', 'transparent']
+  }, {duration: ROW_OUT_MS, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards'}).onfinish = () => {
+    if (--rowsLeaving === 0 && row.isConnected) renderList();
+  };
+}
+function renderList() {
+  showCount();
   const names = S.list.map(x => { const i = S.items.find(i => i.id === x.id); return i && {...i, q: x.q}; }).filter(Boolean);
   $('#pList').innerHTML = names.length
       ? `<div class="sheet">${names.map(i => `<div class="row"><div class="rt">${esc(i.name)}${i.q > 1 ? `<span class="q">x${i.q}</span>` : ''}${i.note ? `<span class="nt">${esc(i.note)}</span>` : ''}</div><div class="ctl"><button data-act="dec" data-id="${i.id}" aria-label="One fewer ${esc(i.name)}">−</button><button data-act="inc" data-id="${i.id}" aria-label="One more ${esc(i.name)}">+</button></div></div>`).join('')}</div>
@@ -604,11 +627,10 @@ document.addEventListener('click', e => {
     if (en) {
       en.q = Math.min(99, en.q + (a === 'inc' ? 1 : -1));
       if (en.q < 1) {
-        /* it's off the list right away, but its row stays long enough to show the red */
         S.list = S.list.filter(x => x !== en);
-        persist(); renderItems();
+        persist(); renderItems(); showCount();
         b.classList.add('flash');
-        setTimeout(() => { if (b.isConnected) renderList(); }, 400);
+        collapseRow(b.closest('.row'));
       } else {
         persist(); render();
         /* drawing the list replaced the button, so the fill goes on the new one */
