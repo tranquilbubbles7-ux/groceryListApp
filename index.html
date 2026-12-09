@@ -108,8 +108,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .q{margin-left:7px;color:var(--accent);font-weight:800}
 .nt{display:block;font-size:13px;font-weight:400;line-height:1.2;color:var(--mute);margin-top:1px}
 .rt{min-width:0;overflow-wrap:anywhere}
-.ctl{display:flex;gap:6px;flex:none;margin:-5px 0}
-.ctl button{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--ink);font-weight:800;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.ctl{display:flex;gap:6px;flex:none;margin:-4.5px 0}
+.ctl button{width:31px;height:31px;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--ink);font-weight:800;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
 /* a tap on plus or minus fills the circle briefly, then fades it back */
 @keyframes fillGreen{0%,30%{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}}
 @keyframes fillRed{0%,30%{background:var(--minus);border-color:var(--minus);color:var(--on-accent)}}
@@ -336,8 +336,8 @@ window.addEventListener('resize', () => { measureTabs(); paintPill(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measureTabs(); paintPill(); });
 
 
-/* a drawn icon rather than a text symbol, so it sits in the middle of its circle. The view is centered on the pencil itself, which isn't quite centered in its own drawing. */
-const PENCIL = '<svg viewBox="-.33 .33 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.828 2.828 0 1 0-4-4L4 16v4"/><path d="M13.5 6.5l4 4"/></svg>';
+/* a drawn icon rather than a text symbol, placed by eye: exact centering makes a diagonal pencil look too far left, so it sits slightly right of center. */
+const PENCIL = '<svg viewBox="-1.2 .33 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.828 2.828 0 1 0-4-4L4 16v4"/><path d="M13.5 6.5l4 4"/></svg>';
 function tile(i) {
   const en = S.list.find(x => x.id === i.id), on = !!en;
   const ph = i.img ? `<img src="${esc(i.img)}" alt="" referrerpolicy="no-referrer">` : `<b>${esc(i.name.trim().charAt(0).toUpperCase())}</b>`;
