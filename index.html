@@ -6,43 +6,40 @@
 <title>Grocery list</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
-<meta name="theme-color" id="tcL" media="(prefers-color-scheme: light)" content="#eef3ea">
-<meta name="theme-color" id="tcD" media="(prefers-color-scheme: dark)" content="#111912">
-<!-- TEMPORARY design switch: the new design is on unless you've switched back to the old one. Set before anything is drawn, so the page never flashes the other design. -->
+<meta name="theme-color" id="tcL" media="(prefers-color-scheme: light)" content="#f5efe2">
+<meta name="theme-color" id="tcD" media="(prefers-color-scheme: dark)" content="#17150f">
+<!-- applies a light or dark pick before anything is drawn, so the page never flashes the other colours -->
 <script>
-function isV2() { try { return localStorage.getItem('grocery-design') !== 'old'; } catch (e) { return true; } }
 /* 'light' or 'dark' once picked with the switch beside the title; until then the phone's setting decides */
 function pickedMode() { try { return localStorage.getItem('grocery-mode'); } catch (e) { return null; } }
-function paintThemeColor() {
-  const v2 = isV2(), mode = pickedMode(), root = document.documentElement;
-  root.classList.toggle('v2', v2);
+function paintMode() {
+  const mode = pickedMode(), root = document.documentElement, light = '#f5efe2', dark = '#17150f';
   root.classList.toggle('light', mode === 'light');
   root.classList.toggle('dark', mode === 'dark');
-  const light = v2 ? '#f5efe2' : '#eef3ea', dark = v2 ? '#17150f' : '#111912';
   document.getElementById('tcL').content = mode ? (mode === 'dark' ? dark : light) : light;
   document.getElementById('tcD').content = mode ? (mode === 'dark' ? dark : light) : dark;
 }
-paintThemeColor();
+paintMode();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Figtree:wght@400;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef3ea;--surface:#fff;--ink:#1c2a21;--mute:#667568;--line:#d6ddd2;--accent:#1f6f4a;--on-accent:#fff;--danger:#b3322b;--minus:#b3322b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#f5efe2;--surface:#fffdf8;--ink:#2a281f;--mute:#857d6a;--line:#e6dcc8;--accent:#2f6b3f;--on-accent:#fff;--danger:#c0442a;--minus:#d4552e;--acc2:#d4552e;--qbg:#fbe4d9;--tint:#f1e9d8;--track:#ece3d0;--deep:#1f4a2b;--shadow:rgba(90,60,20,.45);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 /* dark colours follow the phone, unless light or dark was picked with the switch beside the title */
-@media (prefers-color-scheme:dark){:root:not(.light){--bg:#111912;--surface:#1b2620;--ink:#e8efe9;--mute:#9bab9f;--line:#2e3b33;--accent:#4fc08a;--on-accent:#0c1a12;--danger:#ef7a72;--minus:#d9574e;color-scheme:dark}}
-:root.dark{--bg:#111912;--surface:#1b2620;--ink:#e8efe9;--mute:#9bab9f;--line:#2e3b33;--accent:#4fc08a;--on-accent:#0c1a12;--danger:#ef7a72;--minus:#d9574e;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not(.light){--bg:#17150f;--surface:#24211a;--ink:#f1ead9;--mute:#a69d87;--line:#3a3529;--accent:#5fae74;--on-accent:#10200f;--danger:#ef8366;--minus:#e0694a;--acc2:#f08a66;--qbg:#43281d;--tint:#2f2b22;--track:#2c281f;--deep:#a8e2b8;--shadow:rgba(0,0,0,.6);color-scheme:dark}}
+:root.dark{--bg:#17150f;--surface:#24211a;--ink:#f1ead9;--mute:#a69d87;--line:#3a3529;--accent:#5fae74;--on-accent:#10200f;--danger:#ef8366;--minus:#e0694a;--acc2:#f08a66;--qbg:#43281d;--tint:#2f2b22;--track:#2c281f;--deep:#a8e2b8;--shadow:rgba(0,0,0,.6);color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}
 /* app behavior: nothing can be selected or dragged, except text in fields you type in */
 *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 textarea{-webkit-user-select:text;user-select:text}
 img{-webkit-user-drag:none}
 html{height:100%;overflow:hidden;overscroll-behavior:none;scroll-padding-top:env(safe-area-inset-top,0px)}
-body{position:relative;margin:0;height:100%;overscroll-behavior:none;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.35 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+body{position:relative;margin:0;height:100%;overscroll-behavior:none;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.35 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
-/* The top bar rides on top of the tabs and scrolls away with them. Only the tab buttons catch touches, so a drag on the rest of it moves the page. */
+/* The top bar rides on top of the tabs and scrolls away with them. Only the buttons in it catch touches, so a drag on the rest of it moves the page. */
 header{position:absolute;top:0;left:0;right:0;z-index:1;will-change:transform;pointer-events:none;width:100%;background:var(--bg);padding:12px 16px 8px;display:flex;align-items:center;gap:12px;max-width:760px;margin:0 auto}
-h1{font-size:22px;font-weight:800;margin:0;letter-spacing:-.01em;flex:1}
+h1{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:700;font-size:27px;letter-spacing:-.025em;margin:0;flex:1}
 /* The browser ties the bar to the current tab's scrolling itself, so it moves in the same frame as the page. Script only moves it during a swipe. */
 @supports (animation-timeline:scroll()){
  body{timeline-scope:--barItems,--barList}
@@ -53,11 +50,17 @@ h1{font-size:22px;font-weight:800;margin:0;letter-spacing:-.01em;flex:1}
  .swiping header{animation:none}
 }
 @keyframes barUp{from{transform:none}to{transform:translateY(calc(var(--hh,60px) * -1))}}
-.tabs{pointer-events:auto;position:relative;display:flex;background:var(--surface);border-radius:999px;padding:3px}
-#pill{position:absolute;top:3px;bottom:3px;left:0;border-radius:999px;background:var(--accent)}
-.tab{position:relative;border:0;background:none;color:var(--mute);font:inherit;font-weight:600;padding:10px 16px;border-radius:999px;cursor:pointer;text-decoration:none;transition:color .2s}
-.tab.on{color:var(--on-accent)}
-#cnt:not(:empty){margin-left:6px;opacity:.85}
+/* the light/dark switch shows the mode a tap would switch to */
+.theme{pointer-events:auto;flex:none;width:38px;height:38px;margin-right:-2px;border-radius:50%;border:0;padding:0;background:var(--track);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.theme svg{width:19px;height:19px}
+.theme .sun{display:none}
+@media (prefers-color-scheme:dark){:root:not(.light) .theme .sun{display:block}:root:not(.light) .theme .moon{display:none}}
+:root.dark .theme .sun{display:block}:root.dark .theme .moon{display:none}
+.tabs{pointer-events:auto;position:relative;display:flex;background:var(--track);border-radius:999px;padding:3px}
+#pill{position:absolute;top:3px;bottom:3px;left:0;border-radius:999px;background:var(--surface);box-shadow:0 1px 3px var(--shadow)}
+.tab{position:relative;border:0;background:none;color:var(--mute);font:inherit;font-weight:700;padding:10px 16px;border-radius:999px;cursor:pointer;text-decoration:none;transition:color .2s}
+.tab.on{color:var(--ink)}
+#cnt:not(:empty){display:inline-block;margin-left:6px;background:var(--acc2);color:#fff;border-radius:999px;font-size:12px;font-weight:800;line-height:1;padding:3px 6px;vertical-align:1px}
 main{flex:1;min-height:0;display:flex;overflow:hidden}
 /* leaves sideways swipes to the app. It's needed on the panes because a browser only looks as far up as the nearest scrolling box. */
 .pane,.pane *{touch-action:pan-y pinch-zoom}
@@ -69,42 +72,43 @@ main{flex:1;min-height:0;display:flex;overflow:hidden}
 .zoomed .pane{overflow:visible;transform:none!important;will-change:auto}
 .zoomed .pane[inert]{display:none}
 .zoomed header{animation:none;transform:none!important;will-change:auto}
-.pane{flex:0 0 100%;min-width:0;overflow-y:auto;will-change:transform;padding:calc(var(--hh,60px) + 4px) max(16px,calc((100% - 728px)/2)) 48px}
-#pItems{padding-bottom:24px}
+.pane{flex:0 0 100%;min-width:0;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;will-change:transform;padding:calc(var(--hh,60px) + 4px) max(16px,calc((100% - 728px)/2)) 0}
 @media (pointer:coarse){.pane{scrollbar-width:none}.pane::-webkit-scrollbar{display:none}}
 button,textarea{font:inherit;color:inherit;touch-action:manipulation}
 a,button,textarea,label{-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.btn{display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 14px;min-height:42px;border-radius:10px;font-weight:600;cursor:pointer;text-decoration:none}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.btn.ghost{background:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 14px;min-height:42px;border-radius:14px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.primary{background:linear-gradient(#3b7f4c,#2c6239);border-color:transparent;color:#fff;box-shadow:0 6px 12px -6px rgba(47,107,63,.7),inset 0 1px 0 rgba(255,255,255,.22)}
+.btn.primary[aria-disabled="true"]{background:var(--line);color:var(--mute);box-shadow:none;cursor:not-allowed}
+.btn.ghost{background:none;border-color:transparent;color:var(--accent);font-weight:700}
 .btn.danger{color:var(--danger);border-color:transparent;background:none}
 .tools{display:flex;gap:8px;margin:6px 0 10px}
-textarea{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:11px 12px;display:block;width:100%;resize:none;overflow:hidden;line-height:1.35}
-.btn.primary[aria-disabled="true"]{background:var(--line);border-color:var(--line);color:var(--mute);cursor:not-allowed}
+textarea{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:11px 12px;display:block;width:100%;resize:none;overflow:hidden;line-height:1.35}
 /* the warning's line is always kept, so it can appear without the editor growing. It sits between the photo row and the buttons, with less than the usual gap on each side. */
 #ne{color:var(--danger);font-weight:600;font-size:14px;line-height:19px;min-height:19px;margin:-8px 0 -6px;text-align:right}
+#results{margin-bottom:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
 .tile{position:relative}
-.pick{width:100%;display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--surface);border:2px solid transparent;border-radius:14px;padding:6px 6px 9px;cursor:pointer}
-.tile.on .pick{border-color:var(--accent)}
-.ph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--line);display:grid;place-items:center}
+/* item tiles: soft raised cards. A picked one gets a green edge with a solid shadow under it, so it looks pressed up off the page. */
+.pick{width:100%;display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--surface);border:2px solid transparent;border-radius:16px;padding:6px 6px 9px;cursor:pointer;box-shadow:0 1px 0 rgba(0,0,0,.03),0 8px 14px -10px var(--shadow)}
+.tile.on .pick{border-color:var(--accent);box-shadow:0 4px 0 var(--accent)}
+.ph{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--tint);display:grid;place-items:center}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .ph b{font-size:34px;color:var(--mute);font-weight:800}
 .nm{font-weight:600;font-size:14px;line-height:1.2;overflow-wrap:anywhere;padding:0 2px}
 .ed{position:absolute;top:13px;right:13px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;display:grid;place-items:center;font-size:12px;padding:0}
 .ed::after{content:"";position:absolute;inset:-10px}
 .ed svg{display:block;width:1.3em;height:1.3em}
-.sheet{background:var(--surface);border-radius:16px;padding:4px 16px;max-width:440px;margin:6px auto 0}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:18px;line-height:1.25;font-weight:600}
+/* the list: a card with lines between the rows */
+.sheet{background:var(--surface);border-radius:20px;padding:2px 14px;max-width:440px;width:100%;margin:6px auto 14px;box-shadow:0 10px 24px -16px var(--shadow)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font:600 18px/1.25 Fraunces,Georgia,serif;letter-spacing:-.01em}
 .row:last-child{border-bottom:0}
-.bar{max-width:440px;margin:12px auto 0;display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--mute);font-size:14px}
 .empty{text-align:center;color:var(--mute);padding:48px 0;display:grid;gap:14px;justify-items:center}
 .mute{color:var(--mute);font-size:14px}
 dialog{border:0;border-radius:18px;padding:0;width:min(440px,calc(100% - 24px));background:var(--surface);color:var(--ink);max-height:calc(100% - 24px)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 .dbody{padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:14px}
-.dbody h2{margin:0;font-size:20px}
+.dbody h2{margin:0;font:700 20px Fraunces,Georgia,serif}
 .fl{display:grid;gap:5px;font-weight:600;font-size:14px}
 .imgrow{display:flex;gap:12px;align-items:center}
 .pv{width:84px;height:84px;border-radius:12px;background:var(--line);display:grid;place-items:center;overflow:hidden;color:var(--mute);font-size:13px;flex:none}
@@ -116,22 +120,34 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 #us:empty{display:none}
 #dt:focus{outline:none}
 .ph:has(img),.pv:has(img){background:var(--bg)}
-.q{margin-left:7px;color:var(--accent);font-weight:800}
-.nt{display:block;font-size:13px;font-weight:400;line-height:1.2;color:var(--mute);margin-top:1px}
+.q{margin-left:6px;display:inline-block;background:var(--qbg);color:var(--acc2);border-radius:999px;padding:2px 6px;font:800 12.5px/1 Figtree,sans-serif;vertical-align:2px;letter-spacing:0}
+.nt{display:block;font:400 12.5px/1.2 Figtree,sans-serif;letter-spacing:0;color:var(--mute)}
 .rt{min-width:0;overflow-wrap:anywhere}
-.ctl{display:flex;gap:6px;flex:none;margin:-4.5px 0}
-.ctl button{position:relative;width:31px;height:31px;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--ink);font-weight:800;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
-/* the circles look 31px but answer to touches 1px further out on every side */
-.ctl button::after{content:"";position:absolute;inset:-2.5px;border-radius:50%}
-/* a tap on plus or minus fills the circle briefly, then fades it back */
-@keyframes fillGreen{0%,30%{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}}
-@keyframes fillRed{0%,30%{background:var(--minus);border-color:var(--minus);color:var(--on-accent)}}
-.ctl button.flash[data-act=inc]{animation:fillGreen .4s ease-out}
+/* square plus and minus buttons */
+.ctl{display:flex;gap:5px;flex:none;margin:-4.5px 0}
+.ctl button{position:relative;width:31px;height:31px;border-radius:9px;border:0;background:var(--tint);color:var(--ink);font:700 20px/1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
+.ctl button[data-act=inc]{background:var(--accent);color:var(--on-accent)}
+/* the squares look 31px but answer to touches a little further out on every side */
+.ctl button::after{content:"";position:absolute;inset:-2.5px;border-radius:11px}
+/* a tap on plus or minus fills the square briefly, then fades it back */
+@keyframes fillDeep{0%,30%{background:var(--deep);color:var(--surface)}}
+@keyframes fillRed{0%,30%{background:var(--minus);color:var(--on-accent)}}
+.ctl button.flash[data-act=inc]{animation:fillDeep .4s ease-out}
 .ctl button.flash[data-act=dec]{animation:fillRed .4s ease-out}
+/* The bottom bar stays on screen at the bottom of each tab and slides with it when you swipe.
+   With little on the tab it sits at the bottom; with a lot it rides along the bottom edge as you scroll. */
+.dock:empty{display:none}
+.dock{position:sticky;bottom:0;z-index:2;margin-top:auto;display:flex;gap:8px;padding:10px 0 12px;max-width:440px;width:100%;align-self:center}
+#pItems .dock{max-width:none}
+/* its background reaches past the tab's side margins */
+.dock::before{content:"";position:absolute;inset:0 -50vw;z-index:-1;background:var(--bg);border-top:1px solid var(--line)}
+.dock .btn{flex:1;min-width:0;height:46px;padding:0 6px;background:var(--surface);color:var(--ink);font-size:13.5px;font-weight:700;box-shadow:0 3px 0 var(--line)}
+.dock .btn.primary{flex:1.6;background:linear-gradient(#3b7f4c,#2c6239);border-color:#2c6239;color:#fff;box-shadow:0 3px 0 #1f4a2b}
+.dock .btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.dock .btn.primary:active{box-shadow:0 1px 0 #1f4a2b}
 @media (max-width:520px){
  header{padding:10px 12px 6px}
- .pane{padding:calc(var(--hh,60px) + 4px) 12px 40px}
- #pItems{padding-bottom:20px}
+ .pane{padding:calc(var(--hh,60px) + 4px) 12px 0}
  .grid{grid-template-columns:repeat(4,1fr);gap:6px}
  .pick{padding:3px 3px 6px;gap:4px}
  .nm{font-size:12px;padding:0}
@@ -140,63 +156,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
  dialog{margin:calc(10px + var(--vvt,0px)) auto auto;width:calc(100% - 20px);max-width:none;border-radius:18px;max-height:calc(var(--vvh,100dvh) - 20px);overflow-y:auto;overscroll-behavior:contain}
  .dfoot{flex-wrap:wrap}
 }
-/* ---- the new design. TEMPORARY: the old design above stays until the switch is removed. ---- */
-:root.v2{--bg:#f5efe2;--surface:#fffdf8;--ink:#2a281f;--mute:#857d6a;--line:#e6dcc8;--accent:#2f6b3f;--on-accent:#fff;--danger:#c0442a;--minus:#d4552e;--acc2:#d4552e;--qbg:#fbe4d9;--tint:#f1e9d8;--track:#ece3d0;--deep:#1f4a2b;--shadow:rgba(90,60,20,.45)}
-@media (prefers-color-scheme:dark){:root.v2:not(.light){--bg:#17150f;--surface:#24211a;--ink:#f1ead9;--mute:#a69d87;--line:#3a3529;--accent:#5fae74;--on-accent:#10200f;--danger:#ef8366;--minus:#e0694a;--acc2:#f08a66;--qbg:#43281d;--tint:#2f2b22;--track:#2c281f;--deep:#a8e2b8;--shadow:rgba(0,0,0,.6)}}
-:root.v2.dark{--bg:#17150f;--surface:#24211a;--ink:#f1ead9;--mute:#a69d87;--line:#3a3529;--accent:#5fae74;--on-accent:#10200f;--danger:#ef8366;--minus:#e0694a;--acc2:#f08a66;--qbg:#43281d;--tint:#2f2b22;--track:#2c281f;--deep:#a8e2b8;--shadow:rgba(0,0,0,.6)}
-.v2 body{font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
-.v2 h1{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:700;font-size:27px;letter-spacing:-.025em}
-.v2 .tabs{background:var(--track)}
-.v2 #pill{background:var(--surface);box-shadow:0 1px 3px var(--shadow)}
-.v2 .tab{font-weight:700}
-.v2 .tab.on{color:var(--ink)}
-.v2 #cnt:not(:empty){display:inline-block;margin-left:6px;opacity:1;background:var(--acc2);color:#fff;border-radius:999px;font-size:12px;font-weight:800;line-height:1;padding:3px 6px;vertical-align:1px}
-.v2 .btn{border-radius:14px}
-.v2 .btn.primary{background:linear-gradient(#3b7f4c,#2c6239);border-color:transparent;color:#fff;box-shadow:0 6px 12px -6px rgba(47,107,63,.7),inset 0 1px 0 rgba(255,255,255,.22)}
-.v2 .btn.primary[aria-disabled="true"]{background:var(--line);color:var(--mute);box-shadow:none}
-.v2 .btn.ghost{border-color:transparent;color:var(--accent);font-weight:700}
-.v2 textarea{border-radius:14px}
-/* item tiles: soft raised cards. A picked one gets a green edge with a solid shadow under it, so it looks pressed up off the page. */
-.v2 .pick{border-radius:16px;box-shadow:0 1px 0 rgba(0,0,0,.03),0 8px 14px -10px var(--shadow)}
-.v2 .ph{border-radius:12px;background:var(--tint)}
-.v2 .tile.on .pick{border-color:var(--accent);box-shadow:0 4px 0 var(--accent)}
-/* the list: a card with lines between the rows, spaced like the old design */
-.v2 .sheet{border-radius:20px;padding:2px 14px;box-shadow:0 10px 24px -16px var(--shadow)}
-.v2 .row{font-family:Fraunces,Georgia,serif;letter-spacing:-.01em}
-.v2 .q{margin-left:6px;display:inline-block;background:var(--qbg);color:var(--acc2);border-radius:999px;padding:2px 6px;font:800 12.5px/1 Figtree,sans-serif;vertical-align:2px;letter-spacing:0}
-.v2 .nt{font-family:Figtree,sans-serif;font-size:12.5px;letter-spacing:0;margin-top:0}
-/* square plus and minus buttons */
-.v2 .ctl{gap:5px}
-.v2 .ctl button{border-radius:9px;border:0;background:var(--tint);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:20px;font-weight:700}
-.v2 .ctl button[data-act=inc]{background:var(--accent);color:var(--on-accent)}
-.v2 .ctl button::after{border-radius:11px}
-@keyframes fillDeep{0%,30%{background:var(--deep);color:var(--surface)}}
-.v2 .ctl button.flash[data-act=inc]{animation:fillDeep .4s ease-out}
-.v2 .dbody h2{font-family:Fraunces,Georgia,serif;font-weight:700}
-/* The bottom bar stays on screen at the bottom of each tab and slides with it when you swipe.
-   With little on the tab it sits at the bottom; with a lot it rides along the bottom edge as you scroll. */
-.dock:empty{display:none}
-.v2 .pane{display:flex;flex-direction:column;overflow-x:hidden}
-.v2 #pItems,.v2 #pList{padding-bottom:0}
-.v2 #results,.v2 .sheet{margin-bottom:14px}
-.v2 .dock{position:sticky;bottom:0;z-index:2;margin-top:auto;display:flex;gap:8px;padding:10px 0 12px;max-width:440px;width:100%;align-self:center}
-#pItems .dock{max-width:none}
-/* its background reaches past the tab's side margins */
-.v2 .dock::before{content:"";position:absolute;inset:0 -50vw;z-index:-1;background:var(--bg);border-top:1px solid var(--line)}
-.v2 .dock .btn{flex:1;min-width:0;height:46px;padding:0 6px;border-radius:14px;background:var(--surface);border:1.5px solid var(--line);color:var(--ink);font-size:13.5px;font-weight:700;box-shadow:0 3px 0 var(--line)}
-.v2 .dock .btn.primary{flex:1.6;background:linear-gradient(#3b7f4c,#2c6239);border-color:#2c6239;color:#fff;box-shadow:0 3px 0 #1f4a2b}
-.v2 .dock .btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
-.v2 .dock .btn.primary:active{box-shadow:0 1px 0 #1f4a2b}
-.v2 #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
-/* the light/dark switch shows the mode a tap would switch to */
-.theme{pointer-events:auto;flex:none;width:38px;height:38px;margin-right:-2px;border-radius:50%;border:0;padding:0;background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer}
-.v2 .theme{background:var(--track)}
-.theme svg{width:19px;height:19px}
-.theme .sun{display:none}
-@media (prefers-color-scheme:dark){:root:not(.light) .theme .sun{display:block}:root:not(.light) .theme .moon{display:none}}
-:root.dark .theme .sun{display:block}:root.dark .theme .moon{display:none}
 [hidden]{display:none!important}
-#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:50;font-weight:600;max-width:90%}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:50;font-weight:600;max-width:90%}
 </style>
 </head>
 <body>
@@ -442,9 +403,8 @@ function renderList() {
   showCount();
   const names = S.list.map(x => { const i = S.items.find(i => i.id === x.id); return i && {...i, q: x.q}; }).filter(Boolean);
   $('#pList').innerHTML = names.length
-      ? `<div class="sheet">${names.map(i => `<div class="row"><div class="rt">${esc(i.name)}${i.q > 1 ? `<span class="q">${isV2() ? '×' : 'x'}${i.q}</span>` : ''}${i.note ? `<span class="nt">${esc(i.note)}</span>` : ''}</div><div class="ctl"><button data-act="dec" data-id="${i.id}" aria-label="One fewer ${esc(i.name)}">−</button><button data-act="inc" data-id="${i.id}" aria-label="One more ${esc(i.name)}">+</button></div></div>`).join('')}</div>
-         ${isV2() ? `<div class="dock"><button class="btn primary" data-act="save">${canSend ? 'Send list' : 'Save list'}</button><button class="btn" data-act="clear">Clear list</button></div>`
-           : `<div class="bar"><button class="btn" data-act="save">${canSend ? 'Send list' : 'Save list'}</button><button class="btn ghost" data-act="clear">Clear list</button></div>`}`
+      ? `<div class="sheet">${names.map(i => `<div class="row"><div class="rt">${esc(i.name)}${i.q > 1 ? `<span class="q">×${i.q}</span>` : ''}${i.note ? `<span class="nt">${esc(i.note)}</span>` : ''}</div><div class="ctl"><button data-act="dec" data-id="${i.id}" aria-label="One fewer ${esc(i.name)}">−</button><button data-act="inc" data-id="${i.id}" aria-label="One more ${esc(i.name)}">+</button></div></div>`).join('')}</div>
+         <div class="dock"><button class="btn primary" data-act="save">${canSend ? 'Send list' : 'Save list'}</button><button class="btn" data-act="clear">Clear list</button></div>`
       : `<div class="empty"><p>Your list is empty.</p><a class="btn primary" href="#items">Pick items</a></div>`;
 }
 function renderItems() {
@@ -455,25 +415,16 @@ function renderItems() {
     .filter(i => i.name.toLowerCase().includes(q.toLowerCase()))
     .sort((a, b) => cmp(a.name, b.name));
   $('#results').innerHTML = `${items.length ? `<div class="grid">${items.map(tile).join('')}</div>`
-      : `<div class="empty"><p>${S.items.length ? 'No items match.' : 'No items yet. Add what you buy often, then tap it to put it on your list.'}</p></div>`}
-    ${isV2() ? '' : `<div class="bar">${S.items.length ? '<button class="btn ghost" data-act="export">Back up items</button>' : ''}<button class="btn ghost" data-act="import">Restore backup</button></div>
-    <div class="bar" style="justify-content:center"><button class="btn ghost" data-act="update">Check for updates</button><button class="btn ghost" data-act="design">Show new design</button></div>`}`;
-  /* the new design keeps these in a bar along the bottom instead */
-  $('#dockItems').innerHTML = isV2() ? `${S.items.length ? '<button class="btn" data-act="export">Back up</button>' : ''}<button class="btn" data-act="import">Restore</button><button class="btn" data-act="update">Update</button><button class="btn" data-act="design">Old design</button>` : '';
+      : `<div class="empty"><p>${S.items.length ? 'No items match.' : 'No items yet. Add what you buy often, then tap it to put it on your list.'}</p></div>`}`;
+  $('#dockItems').innerHTML = `${S.items.length ? '<button class="btn" data-act="export">Back up</button>' : ''}<button class="btn" data-act="import">Restore</button><button class="btn" data-act="update">Update</button>`;
 }
 
 function toggleMode() {
   const nowDark = pickedMode() ? pickedMode() === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
   try { localStorage.setItem('grocery-mode', nowDark ? 'light' : 'dark'); } catch (e) {}
-  paintThemeColor();
+  paintMode();
 }
 $('#themeBtn').onclick = toggleMode;
-
-/* TEMPORARY: switches between the old design and the new one, to compare them. The choice is remembered. */
-function toggleDesign() {
-  try { localStorage.setItem('grocery-design', isV2() ? 'old' : 'new'); } catch (e) {}
-  paintThemeColor(); render(); measureTabs(); paintPill(); measureBar();
-}
 
 /* ---- item dialog ---- */
 function openDlg(id) {
@@ -546,66 +497,12 @@ const looksLikeLink = t => /^(https?:\/\/)?[^\s/:]+\.[^\s]+$/i.test(t) || /^http
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 /* phones send the image through the share sheet, so nothing lands in downloads; computers save a file */
 const canSend = (isIOS || /Android/.test(navigator.userAgent)) && !!navigator.canShare;
-function wrapText(x, text, maxW) {
-  const lines = []; let cur = '';
-  for (const word of text.split(/\s+/)) {
-    const t = cur ? cur + ' ' + word : word;
-    if (cur && x.measureText(t).width > maxW) { lines.push(cur); cur = word; } else cur = t;
-  }
-  if (cur) lines.push(cur);
-  return lines;
-}
-/* draws the compact list (names, quantities, notes) onto a canvas and returns a PNG blob */
+/* Draws the compact list onto a canvas and returns a PNG blob. Each item is on one line where it fits: the name in
+   the serif, its quantity in a small pill, then the note after a dot. Anything too long carries on to the next line, word by word. */
 async function listBlob() {
   const rows = S.list.map(e => { const i = S.items.find(i => i.id === e.id); return i && {name: i.name, note: i.note || '', q: e.q}; }).filter(Boolean);
   const cs = getComputedStyle(document.documentElement), col = n => cs.getPropertyValue(n).trim();
   const ff = getComputedStyle(document.body).fontFamily;
-  if (isV2()) return listBlobV2(rows, col, ff);
-  try { await Promise.all([400, 600, 800].map(w => document.fonts.load(`${w} 16px "Bricolage Grotesque"`))); } catch (e) {}
-  const s = 3, W = 440, pad = 16, maxW = W - pad * 2, NL = 22.5, TL = 15.6;
-  const nameF = `600 18px ${ff}`, noteF = `400 13px ${ff}`, qF = `800 18px ${ff}`;
-  const c = document.createElement('canvas'), x = c.getContext('2d');
-  let H = 4;
-  const laid = rows.map(r => {
-    x.font = nameF;
-    const nl = wrapText(x, r.name, maxW), qt = r.q > 1 ? 'x' + r.q : '';
-    let qNew = false;
-    if (qt) { const lw = x.measureText(nl[nl.length - 1]).width; x.font = qF; qNew = lw + 7 + x.measureText(qt).width > maxW; }
-    x.font = noteF;
-    const tl = r.note ? wrapText(x, r.note, maxW) : [];
-    const h = 6 + (nl.length + (qNew ? 1 : 0)) * NL + (tl.length ? 1 + tl.length * TL : 0) + 6 + 1;
-    const row = {nl, qt, qNew, tl, h}; H += h; return row;
-  });
-  H += 4;
-  c.width = W * s; c.height = Math.ceil(H * s);
-  x.scale(s, s);
-  x.fillStyle = col('--surface'); x.fillRect(0, 0, W, Math.ceil(H));
-  x.textBaseline = 'middle';
-  let y = 4;
-  laid.forEach((r, idx) => {
-    let top = y + 6;
-    r.nl.forEach((line, k) => {
-      const cy = top + NL / 2;
-      x.font = nameF; x.fillStyle = col('--ink'); x.fillText(line, pad, cy);
-      if (r.qt && !r.qNew && k === r.nl.length - 1) {
-        const lw = x.measureText(line).width;
-        x.font = qF; x.fillStyle = col('--accent'); x.fillText(r.qt, pad + lw + 7, cy);
-      }
-      top += NL;
-    });
-    if (r.qNew) { x.font = qF; x.fillStyle = col('--accent'); x.fillText(r.qt, pad, top + NL / 2); top += NL; }
-    if (r.tl.length) {
-      top += 1; x.font = noteF; x.fillStyle = col('--mute');
-      r.tl.forEach(line => { x.fillText(line, pad, top + TL / 2); top += TL; });
-    }
-    if (idx < laid.length - 1) { x.fillStyle = col('--line'); x.fillRect(pad, y + r.h - 1, maxW, 1); }
-    y += r.h;
-  });
-  return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(), 'image/png'));
-}
-/* The new design's image puts each item on one line where it fits: the name in the serif, its quantity in a small
-   pill, then the note after a dot. Anything too long carries on to the next line, word by word. */
-async function listBlobV2(rows, col, ff) {
   const s = 3, W = 440, pad = 16, maxW = W - pad * 2, NL = 22, RP = 4, GAP = 7, PILL_PAD = 6;
   const nameF = '600 17px Fraunces, Georgia, serif', noteF = `400 13px ${ff}`, qF = `800 12.5px ${ff}`;
   try { await Promise.all([nameF, noteF, qF].map(f => document.fonts.load(f))); } catch (e) {}
@@ -813,7 +710,6 @@ document.addEventListener('click', e => {
   else if (a === 'export') exportBackup();
   else if (a === 'import') $('#bf').click();
   else if (a === 'update') checkNow();
-  else if (a === 'design') toggleDesign();
   else if (a === 'new') openDlg(null);
   else if (a === 'edit') openDlg(id);
 });
