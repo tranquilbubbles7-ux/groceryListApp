@@ -243,18 +243,21 @@ function settle() {
 function stopSlide() {
   slides.forEach(s => s.cancel());
   slides = [];
+  /* The bar's tie to scrolling is off during a swipe or slide and only comes back once nothing else is moving the bar.
+     If the two overlap, Chrome leaves the tie on the slower main thread for good, and the bar lags. */
+  document.documentElement.classList.remove('swiping');
 }
 /* Starts from wherever things appear now, so changing direction never jumps. A shorter trip takes
    less time, down to a minimum. These animations normally run on the GPU, so other work can't make them stutter. */
 function slideTo(v) {
   const from = seenAt(), pillStyle = getComputedStyle(pill), pillFrom = {transform: pillStyle.transform, width: pillStyle.width}, barFrom = getComputedStyle(bar).transform;
-  document.documentElement.classList.remove('swiping');
   stopSlide();
   const to = v === 'list' ? 1 : 0, changed = v !== cur, zoomed = document.documentElement.classList.contains('zoomed');
   setCur(v); settle(); moveStrip(to);
   if (zoomed) { if (changed) window.scrollTo(0, 0); return; }
   if (Math.abs(from - to) < .002 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const timing = {duration: TAB_MS * Math.max(.4, Math.abs(to - from)), easing: TAB_EASE};
+  document.documentElement.classList.add('swiping');
   slides = [
     ...panes.map(p => p.animate({transform: [`translateX(${-from * 100}%)`, `translateX(${-to * 100}%)`]}, timing)),
     pill.animate({transform: [pillFrom.transform, pill.style.transform], width: [pillFrom.width, pill.style.width]}, timing),
@@ -638,7 +641,6 @@ function fitVV() {
   if (zoomed) {
     const y = pane.scrollTop;
     stopSlide(); touch = drag = null;
-    root.classList.remove('swiping');
     root.classList.add('zoomed');
     /* an active pinch can overrule this, so it's repeated for the first moments and when the fingers lift */
     let frames = 0;
