@@ -6,11 +6,22 @@
 <title>Grocery list</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef3ea">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111912">
+<meta name="theme-color" id="tcL" media="(prefers-color-scheme: light)" content="#eef3ea">
+<meta name="theme-color" id="tcD" media="(prefers-color-scheme: dark)" content="#111912">
+<!-- TEMPORARY design switch: the new design is on unless you've switched back to the old one. Set before anything is drawn, so the page never flashes the other design. -->
+<script>
+function isV2() { try { return localStorage.getItem('grocery-design') !== 'old'; } catch (e) { return true; } }
+function paintThemeColor() {
+  const v2 = isV2();
+  document.documentElement.classList.toggle('v2', v2);
+  document.getElementById('tcL').content = v2 ? '#f5efe2' : '#eef3ea';
+  document.getElementById('tcD').content = v2 ? '#17150f' : '#111912';
+}
+paintThemeColor();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Figtree:wght@400;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#eef3ea;--surface:#fff;--ink:#1c2a21;--mute:#667568;--line:#d6ddd2;--accent:#1f6f4a;--on-accent:#fff;--danger:#b3322b;--minus:#b3322b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root{--bg:#111912;--surface:#1b2620;--ink:#e8efe9;--mute:#9bab9f;--line:#2e3b33;--accent:#4fc08a;--on-accent:#0c1a12;--danger:#ef7a72;--minus:#d9574e;color-scheme:dark}}
@@ -122,6 +133,38 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
  dialog{margin:calc(10px + var(--vvt,0px)) auto auto;width:calc(100% - 20px);max-width:none;border-radius:18px;max-height:calc(var(--vvh,100dvh) - 20px);overflow-y:auto;overscroll-behavior:contain}
  .dfoot{flex-wrap:wrap}
 }
+/* ---- the new design. TEMPORARY: the old design above stays until the switch is removed. ---- */
+:root.v2{--bg:#f5efe2;--surface:#fffdf8;--ink:#2a281f;--mute:#857d6a;--line:#e6dcc8;--accent:#2f6b3f;--on-accent:#fff;--danger:#c0442a;--minus:#d4552e;--acc2:#d4552e;--qbg:#fbe4d9;--tint:#f1e9d8;--track:#ece3d0;--deep:#1f4a2b;--shadow:rgba(90,60,20,.45)}
+@media (prefers-color-scheme:dark){:root.v2{--bg:#17150f;--surface:#24211a;--ink:#f1ead9;--mute:#a69d87;--line:#3a3529;--accent:#5fae74;--on-accent:#10200f;--danger:#ef8366;--minus:#e0694a;--acc2:#f08a66;--qbg:#43281d;--tint:#2f2b22;--track:#2c281f;--deep:#a8e2b8;--shadow:rgba(0,0,0,.6)}}
+.v2 body{font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
+.v2 h1{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:700;font-size:27px;letter-spacing:-.025em}
+.v2 .tabs{background:var(--track)}
+.v2 #pill{background:var(--surface);box-shadow:0 1px 3px var(--shadow)}
+.v2 .tab{font-weight:700}
+.v2 .tab.on{color:var(--ink)}
+.v2 #cnt:not(:empty){display:inline-block;margin-left:6px;opacity:1;background:var(--acc2);color:#fff;border-radius:999px;font-size:12px;font-weight:800;line-height:1;padding:3px 6px;vertical-align:1px}
+.v2 .btn{border-radius:14px}
+.v2 .btn.primary{background:linear-gradient(#3b7f4c,#2c6239);border-color:transparent;color:#fff;box-shadow:0 6px 12px -6px rgba(47,107,63,.7),inset 0 1px 0 rgba(255,255,255,.22)}
+.v2 .btn.primary[aria-disabled="true"]{background:var(--line);color:var(--mute);box-shadow:none}
+.v2 .btn.ghost{border-color:transparent;color:var(--accent);font-weight:700}
+.v2 textarea{border-radius:14px}
+/* item tiles: soft raised cards. A picked one gets a green edge with a solid shadow under it, so it looks pressed up off the page. */
+.v2 .pick{border-radius:16px;box-shadow:0 1px 0 rgba(0,0,0,.03),0 8px 14px -10px var(--shadow)}
+.v2 .ph{border-radius:12px;background:var(--tint)}
+.v2 .tile.on .pick{border-color:var(--accent);box-shadow:0 4px 0 var(--accent)}
+/* the list: a compact card with dashed lines between the rows */
+.v2 .sheet{border-radius:20px;padding:2px 14px;box-shadow:0 10px 24px -16px var(--shadow)}
+.v2 .row{padding:4px 0;border-bottom-style:dashed;font-family:Fraunces,Georgia,serif;font-size:17px;line-height:1.2;letter-spacing:-.01em}
+.v2 .q{margin-left:6px;display:inline-block;background:var(--qbg);color:var(--acc2);border-radius:999px;padding:2px 6px;font:800 12.5px/1 Figtree,sans-serif;vertical-align:2px;letter-spacing:0}
+.v2 .nt{font-family:Figtree,sans-serif;font-size:12.5px;letter-spacing:0;margin-top:0}
+/* square plus and minus buttons */
+.v2 .ctl{margin:-3px 0;gap:5px}
+.v2 .ctl button{width:30px;height:30px;border-radius:9px;border:0;background:var(--tint);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:20px;font-weight:700}
+.v2 .ctl button[data-act=inc]{background:var(--accent);color:var(--on-accent)}
+.v2 .ctl button::after{border-radius:11px}
+@keyframes fillDeep{0%,30%{background:var(--deep);color:var(--surface)}}
+.v2 .ctl button.flash[data-act=inc]{animation:fillDeep .4s ease-out}
+.v2 .dbody h2{font-family:Fraunces,Georgia,serif;font-weight:700}
 [hidden]{display:none!important}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:50;font-weight:600;max-width:90%}
 </style>
@@ -368,8 +411,8 @@ function renderList() {
   showCount();
   const names = S.list.map(x => { const i = S.items.find(i => i.id === x.id); return i && {...i, q: x.q}; }).filter(Boolean);
   $('#pList').innerHTML = names.length
-      ? `<div class="sheet">${names.map(i => `<div class="row"><div class="rt">${esc(i.name)}${i.q > 1 ? `<span class="q">x${i.q}</span>` : ''}${i.note ? `<span class="nt">${esc(i.note)}</span>` : ''}</div><div class="ctl"><button data-act="dec" data-id="${i.id}" aria-label="One fewer ${esc(i.name)}">−</button><button data-act="inc" data-id="${i.id}" aria-label="One more ${esc(i.name)}">+</button></div></div>`).join('')}</div>
-         <div class="bar"><button class="btn" data-act="save">${canSend ? 'Send list' : 'Save list'}</button><button class="btn ghost" data-act="clear">Clear list</button></div>`
+      ? `<div class="sheet">${names.map(i => `<div class="row"><div class="rt">${esc(i.name)}${i.q > 1 ? `<span class="q">${isV2() ? '×' : 'x'}${i.q}</span>` : ''}${i.note ? `<span class="nt">${esc(i.note)}</span>` : ''}</div><div class="ctl"><button data-act="dec" data-id="${i.id}" aria-label="One fewer ${esc(i.name)}">−</button><button data-act="inc" data-id="${i.id}" aria-label="One more ${esc(i.name)}">+</button></div></div>`).join('')}</div>
+         <div class="bar"><button class="btn${isV2() ? ' primary' : ''}" data-act="save">${canSend ? 'Send list' : 'Save list'}</button><button class="btn ghost" data-act="clear">Clear list</button></div>`
       : `<div class="empty"><p>Your list is empty.</p><a class="btn primary" href="#items">Pick items</a></div>`;
 }
 function renderItems() {
@@ -382,7 +425,13 @@ function renderItems() {
   $('#results').innerHTML = `${items.length ? `<div class="grid">${items.map(tile).join('')}</div>`
       : `<div class="empty"><p>${S.items.length ? 'No items match.' : 'No items yet. Add what you buy often, then tap it to put it on your list.'}</p></div>`}
     <div class="bar">${S.items.length ? '<button class="btn ghost" data-act="export">Back up items</button>' : ''}<button class="btn ghost" data-act="import">Restore backup</button></div>
-    <div class="bar" style="justify-content:center"><button class="btn ghost" data-act="update">Check for updates</button></div>`;
+    <div class="bar" style="justify-content:center"><button class="btn ghost" data-act="update">Check for updates</button><button class="btn ghost" data-act="design">${isV2() ? 'Show old design' : 'Show new design'}</button></div>`;
+}
+
+/* TEMPORARY: switches between the old design and the new one, to compare them. The choice is remembered. */
+function toggleDesign() {
+  try { localStorage.setItem('grocery-design', isV2() ? 'old' : 'new'); } catch (e) {}
+  paintThemeColor(); render(); measureTabs(); paintPill(); measureBar();
 }
 
 /* ---- item dialog ---- */
@@ -470,19 +519,21 @@ async function listBlob() {
   const rows = S.list.map(e => { const i = S.items.find(i => i.id === e.id); return i && {name: i.name, note: i.note || '', q: e.q}; }).filter(Boolean);
   const cs = getComputedStyle(document.documentElement), col = n => cs.getPropertyValue(n).trim();
   const ff = getComputedStyle(document.body).fontFamily;
-  try { await Promise.all([400, 600, 800].map(w => document.fonts.load(`${w} 16px "Bricolage Grotesque"`))); } catch (e) {}
-  const s = 3, W = 440, pad = 16, maxW = W - pad * 2, NL = 22.5, TL = 15.6;
-  const nameF = `600 18px ${ff}`, noteF = `400 13px ${ff}`, qF = `800 18px ${ff}`;
+  /* the new design is tighter: serif names, smaller quantities in the second accent colour, dashed lines */
+  const v2 = isV2();
+  const s = 3, W = 440, pad = 16, maxW = W - pad * 2, NL = v2 ? 21 : 22.5, TL = v2 ? 15 : 15.6, RP = v2 ? 4.5 : 6;
+  const nameF = v2 ? '600 17px Fraunces, Georgia, serif' : `600 18px ${ff}`, noteF = `400 13px ${ff}`, qF = `800 ${v2 ? 15 : 18}px ${ff}`;
+  try { await Promise.all([nameF, noteF, qF].map(f => document.fonts.load(f))); } catch (e) {}
   const c = document.createElement('canvas'), x = c.getContext('2d');
   let H = 4;
   const laid = rows.map(r => {
     x.font = nameF;
-    const nl = wrapText(x, r.name, maxW), qt = r.q > 1 ? 'x' + r.q : '';
+    const nl = wrapText(x, r.name, maxW), qt = r.q > 1 ? (v2 ? '×' : 'x') + r.q : '';
     let qNew = false;
     if (qt) { const lw = x.measureText(nl[nl.length - 1]).width; x.font = qF; qNew = lw + 7 + x.measureText(qt).width > maxW; }
     x.font = noteF;
     const tl = r.note ? wrapText(x, r.note, maxW) : [];
-    const h = 6 + (nl.length + (qNew ? 1 : 0)) * NL + (tl.length ? 1 + tl.length * TL : 0) + 6 + 1;
+    const h = RP + (nl.length + (qNew ? 1 : 0)) * NL + (tl.length ? 1 + tl.length * TL : 0) + RP + 1;
     const row = {nl, qt, qNew, tl, h}; H += h; return row;
   });
   H += 4;
@@ -492,22 +543,27 @@ async function listBlob() {
   x.textBaseline = 'middle';
   let y = 4;
   laid.forEach((r, idx) => {
-    let top = y + 6;
+    let top = y + RP;
+    const qc = col(v2 ? '--acc2' : '--accent');
     r.nl.forEach((line, k) => {
       const cy = top + NL / 2;
       x.font = nameF; x.fillStyle = col('--ink'); x.fillText(line, pad, cy);
       if (r.qt && !r.qNew && k === r.nl.length - 1) {
         const lw = x.measureText(line).width;
-        x.font = qF; x.fillStyle = col('--accent'); x.fillText(r.qt, pad + lw + 7, cy);
+        x.font = qF; x.fillStyle = qc; x.fillText(r.qt, pad + lw + 7, cy);
       }
       top += NL;
     });
-    if (r.qNew) { x.font = qF; x.fillStyle = col('--accent'); x.fillText(r.qt, pad, top + NL / 2); top += NL; }
+    if (r.qNew) { x.font = qF; x.fillStyle = qc; x.fillText(r.qt, pad, top + NL / 2); top += NL; }
     if (r.tl.length) {
       top += 1; x.font = noteF; x.fillStyle = col('--mute');
       r.tl.forEach(line => { x.fillText(line, pad, top + TL / 2); top += TL; });
     }
-    if (idx < laid.length - 1) { x.fillStyle = col('--line'); x.fillRect(pad, y + r.h - 1, maxW, 1); }
+    if (idx < laid.length - 1) {
+      x.fillStyle = col('--line');
+      if (v2) for (let dx = 0; dx < maxW; dx += 6) x.fillRect(pad + dx, y + r.h - 1, Math.min(3, maxW - dx), 1);
+      else x.fillRect(pad, y + r.h - 1, maxW, 1);
+    }
     y += r.h;
   });
   return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(), 'image/png'));
@@ -672,6 +728,7 @@ document.addEventListener('click', e => {
   else if (a === 'export') exportBackup();
   else if (a === 'import') $('#bf').click();
   else if (a === 'update') checkNow();
+  else if (a === 'design') toggleDesign();
   else if (a === 'new') openDlg(null);
   else if (a === 'edit') openDlg(id);
 });

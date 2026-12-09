@@ -4,7 +4,7 @@
    reloads to show it. Publishing a change needs no edit to this file. */
 const CACHE = 'groceries-v1';
 const SHELL = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
-const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap';
+const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Figtree:wght@400;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,700&display=swap';
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 /* Fonts are only a nicety: if they can't be saved, the app falls back to a system font. */
