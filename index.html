@@ -64,8 +64,8 @@ a,button,textarea,label{-webkit-tap-highlight-color:transparent}
 .tools{display:flex;gap:8px;margin:6px 0 10px}
 textarea{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:11px 12px;display:block;width:100%;resize:none;overflow:hidden;line-height:1.35}
 .btn.primary[aria-disabled="true"]{background:var(--line);border-color:var(--line);color:var(--mute);cursor:not-allowed}
-#ne{color:var(--danger);font-weight:600;font-size:14px;text-align:right}
-#ne:empty{display:none}
+/* the warning's line is always kept, so it can appear without the editor growing. It sits between the photo row and the buttons, with less than the usual gap on each side. */
+#ne{color:var(--danger);font-weight:600;font-size:14px;line-height:19px;min-height:19px;margin:-8px 0 -6px;text-align:right}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
 .tile{position:relative}
 .pick{width:100%;display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--surface);border:2px solid transparent;border-radius:14px;padding:6px 6px 9px;cursor:pointer}
@@ -627,15 +627,6 @@ $('#pItems').addEventListener('pointerdown', e => {
   hold = {id: tile.querySelector('.pick').dataset.id, x: e.clientX, y: e.clientY, t: setTimeout(holdDone, HOLD_BACKUP_MS)};
 });
 document.addEventListener('contextmenu', () => { if (hold) holdDone(); }, true);
-/* TEMPORARY, to track down the backup buttons sometimes being cut off: hold either button to see the sizes involved */
-document.addEventListener('contextmenu', e => {
-  if (!e.target.closest('#pItems .bar')) return;
-  const p = $('#pItems'), b = e.target.closest('#pItems .bar').getBoundingClientRect(), h = document.documentElement, c = getComputedStyle(h), v = visualViewport;
-  dragged = true;
-  alert(['win ' + innerWidth + 'x' + innerHeight, 'view ' + Math.round(v.height) + ' top ' + Math.round(v.offsetTop) + ' scale ' + v.scale.toFixed(3), 'page ' + Math.round(h.getBoundingClientRect().height) + ' client ' + h.clientHeight + ' screen ' + screen.height,
-    'safe ' + c.paddingTop + ' ' + c.paddingBottom, 'tab ' + Math.round(p.getBoundingClientRect().top) + '-' + Math.round(p.getBoundingClientRect().bottom), 'scroll ' + Math.round(p.scrollTop) + ' of ' + (p.scrollHeight - p.clientHeight),
-    'bar ' + Math.round(b.top) + '-' + Math.round(b.bottom), 'pageY ' + Math.round(scrollY) + ' zoomed ' + h.classList.contains('zoomed'), 'focus ' + document.activeElement.tagName].join('\n'));
-});
 /* no long-press menus or image dragging, except the paste menu in fields you type in */
 document.addEventListener('contextmenu', e => { if (!e.target.matches('textarea')) e.preventDefault(); });
 document.addEventListener('dragstart', e => e.preventDefault());
