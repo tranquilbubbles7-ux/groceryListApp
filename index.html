@@ -109,7 +109,7 @@ textarea{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--surf
 dialog{border:0;border-radius:18px;padding:0;width:min(440px,calc(100% - 24px));background:var(--surface);color:var(--ink);max-height:calc(100% - 24px)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 .dbody{padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:14px}
-.dbody h2{margin:0;font:700 20px Fraunces,Georgia,serif}
+.dbody h2{margin:0;font:700 20px/1.2 Fraunces,Georgia,serif;overflow-wrap:anywhere}
 .fl{display:grid;gap:5px;font-weight:600;font-size:14px}
 .imgrow{display:flex;gap:12px;align-items:center}
 .pv{width:84px;height:84px;border-radius:12px;background:var(--line);display:grid;place-items:center;overflow:hidden;color:var(--mute);font-size:13px;flex:none}
@@ -431,7 +431,8 @@ $('#themeBtn').onclick = toggleMode;
 function openDlg(id) {
   const it = S.items.find(i => i.id === id);
   draft = {id: it ? id : null, img: it && it.img || ''};
-  $('#dt').textContent = it ? 'Edit item' : 'New item';
+  /* the full name, since a long one is cut short on its tile */
+  $('#dt').textContent = it ? 'Edit ' + it.name : 'New item';
   $('#nm').value = it ? it.name : ''; $('#nt').value = it && it.note || ''; $('#us').textContent = ''; $('#ne').textContent = ''; syncSave();
   $('#pastebtn').disabled = false; $('#pastebtn').textContent = 'Paste photo or link';
   const d = $('#del'); d.hidden = !it; d.textContent = 'Delete item'; delete d.dataset.arm;
@@ -786,6 +787,9 @@ function checkNow() {
   toast('Checking for updates…');
   checking = setTimeout(() => endCheck('Couldn’t check for updates. Are you online?'), CHECK_GIVE_UP_MS);
 }
+/* set when a newer version has been saved, and cleared once the app has opened it and said so */
+const UPDATED_KEY = 'grocery-updated';
+try { if (localStorage.getItem(UPDATED_KEY)) { localStorage.removeItem(UPDATED_KEY); toast('App updated to the latest version.'); } } catch (e) {}
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
   /* The app opens from its saved copy, then checks for a newer one and reloads. A check you didn't ask for waits if you're mid-edit. */
@@ -793,6 +797,8 @@ if ('serviceWorker' in navigator) {
     if (e.data === 'current') { if (checking) endCheck('You have the latest version.'); return; }
     if (e.data === 'failed') { if (checking) endCheck('Couldn’t check for updates. Are you online?'); return; }
     if (e.data !== 'updated') return;
+    /* noted first, so the message shows when the new version opens, whether that's now or, if you're mid-edit, next time */
+    try { localStorage.setItem(UPDATED_KEY, '1'); } catch (err) {}
     if (!checking && ($('#dlg').open || document.activeElement?.matches('textarea'))) return;
     location.reload();
   });
