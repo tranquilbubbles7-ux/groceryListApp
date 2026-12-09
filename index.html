@@ -27,6 +27,16 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 /* The top bar rides on top of the tabs and scrolls away with them. Only the tab buttons catch touches, so a drag on the rest of it moves the page. */
 header{position:absolute;top:0;left:0;right:0;z-index:1;will-change:transform;pointer-events:none;width:100%;background:var(--bg);padding:12px 16px 8px;display:flex;align-items:center;gap:12px;max-width:760px;margin:0 auto}
 h1{font-size:22px;font-weight:800;margin:0;letter-spacing:-.01em;flex:1}
+/* The browser ties the bar to the current tab's scrolling itself, so it moves in the same frame as the page. Script only moves it during a swipe. */
+@supports (animation-timeline:scroll()){
+ body{timeline-scope:--barItems,--barList}
+ #pItems{scroll-timeline:--barItems y}
+ #pList{scroll-timeline:--barList y}
+ header{animation:barUp linear both;animation-timeline:--barItems;animation-range:0 var(--hh,60px)}
+ .onlist header{animation-timeline:--barList}
+ .swiping header{animation:none}
+}
+@keyframes barUp{from{transform:none}to{transform:translateY(calc(var(--hh,60px) * -1))}}
 .tabs{pointer-events:auto;position:relative;display:flex;background:var(--surface);border-radius:999px;padding:3px}
 #pill{position:absolute;top:3px;bottom:3px;left:0;border-radius:999px;background:var(--accent)}
 .tab{position:relative;border:0;background:none;color:var(--mute);font:inherit;font-weight:600;padding:10px 16px;border-radius:999px;cursor:pointer;text-decoration:none;transition:color .2s}
@@ -42,7 +52,7 @@ main{flex:1;min-height:0;display:flex;overflow:hidden}
 .zoomed body,.zoomed main{display:block;overflow:visible}
 .zoomed .pane{overflow:visible;transform:none!important;will-change:auto}
 .zoomed .pane[inert]{display:none}
-.zoomed header{transform:none!important;will-change:auto}
+.zoomed header{animation:none;transform:none!important;will-change:auto}
 .pane{flex:0 0 100%;min-width:0;overflow-y:auto;will-change:transform;padding:calc(var(--hh,60px) + 4px) max(16px,calc((100% - 728px)/2)) 48px}
 @media (pointer:coarse){.pane{scrollbar-width:none}.pane::-webkit-scrollbar{display:none}}
 button,input,textarea{font:inherit;color:inherit;touch-action:manipulation}
@@ -126,7 +136,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <dialog id="dlg">
   <div class="dbody">
     <h2 id="dt" tabindex="-1" autofocus>New item</h2>
-    <!-- A one-line text box rather than an input, because Chrome on Android shows its passwords, cards and addresses bar above the keyboard for inputs. -->
+    <!-- Here and in the search box: a one-line text box rather than an input, because Chrome on Android shows its passwords, cards and addresses bar above the keyboard for inputs. -->
     <label class="fl">Name *<textarea id="nm" rows="1" wrap="off" autocomplete="off" maxlength="60" aria-required="true" enterkeyhint="done"></textarea></label>
     <textarea id="nt" rows="1" maxlength="80" placeholder="Note" aria-label="Note" enterkeyhint="done"></textarea>
     <div class="imgrow">
@@ -193,12 +203,13 @@ function paintPill() {
 }
 /* The top bar scrolls away with the tab. Each tab has its own scroll position, so during a swipe it blends between the two. */
 let barH = 0, barUp = [0, 0];
+const barTiedToScroll = CSS.supports('animation-timeline', 'scroll()');
 function paintBar() {
   bar.style.transform = `translateY(${-(barUp[0] + (barUp[1] - barUp[0]) * stripAt)}px)`;
 }
 function readBarScroll(i) {
   barUp[i] = Math.min(barH, panes[i].scrollTop);
-  paintBar();
+  if (drag || !barTiedToScroll) paintBar();
 }
 function measureBar() {
   barH = bar.offsetHeight;
@@ -218,6 +229,7 @@ function seenAt() {
 }
 function setCur(v) {
   cur = v;
+  document.documentElement.classList.toggle('onlist', v === 'list');
   $('#tItems').classList.toggle('on', v === 'items');
   $('#tList').classList.toggle('on', v === 'list');
 }
@@ -236,6 +248,7 @@ function stopSlide() {
    less time, down to a minimum. These animations normally run on the GPU, so other work can't make them stutter. */
 function slideTo(v) {
   const from = seenAt(), pillStyle = getComputedStyle(pill), pillFrom = {transform: pillStyle.transform, width: pillStyle.width}, barFrom = getComputedStyle(bar).transform;
+  document.documentElement.classList.remove('swiping');
   stopSlide();
   const to = v === 'list' ? 1 : 0, changed = v !== cur, zoomed = document.documentElement.classList.contains('zoomed');
   setCur(v); settle(); moveStrip(to);
@@ -278,6 +291,7 @@ strip.addEventListener('pointermove', e => {
     if (Math.abs(dx) < LOCK_PX || Math.abs(dx) <= Math.abs(e.clientY - touch.y)) return;
     const at = seenAt();
     stopSlide(); moveStrip(at);
+    document.documentElement.classList.add('swiping');
     /* measured from here rather than from the first touch, so the distance it took to get here isn't added as a jump */
     drag = {at, x0: e.clientX, trail: [{x: touch.x, t: touch.t}, {x: e.clientX, t: e.timeStamp}]};
     dragged = true;
@@ -333,7 +347,7 @@ function renderItems() {
     .filter(i => i.name.toLowerCase().includes(q.toLowerCase()))
     .sort((a, b) => cmp(a.name, b.name));
   const had = document.activeElement && document.activeElement.id === 'q';
-  $('#pItems').innerHTML = `<div class="tools"><input id="q" type="text" placeholder="Search items" value="${esc(q)}" autocomplete="off"><button class="btn primary" data-act="new">New item</button></div>
+  $('#pItems').innerHTML = `<div class="tools"><textarea id="q" rows="1" wrap="off" placeholder="Search items" aria-label="Search items" autocomplete="off" enterkeyhint="search">${esc(q)}</textarea><button class="btn primary" data-act="new">New item</button></div>
     ${items.length ? `<div class="grid">${items.map(tile).join('')}</div>`
       : `<div class="empty"><p>${S.items.length ? 'No items match.' : 'No items yet. Add what you buy often, then tap it to put it on your list.'}</p></div>`}
     <div class="bar">${S.items.length ? '<button class="btn ghost" data-act="export">Back up items</button>' : ''}<button class="btn ghost" data-act="import">Restore backup</button></div>`;
@@ -588,8 +602,9 @@ document.addEventListener('click', e => {
   else if (a === 'new') openDlg(null);
   else if (a === 'edit') openDlg(id);
 });
+document.addEventListener('keydown', e => { if (e.target.id === 'q' && e.key === 'Enter') e.preventDefault(); });
 document.addEventListener('input', e => {
-  if (e.target.id === 'q') { q = e.target.value; renderItems(); }
+  if (e.target.id === 'q') { q = e.target.value.replace(/[\r\n]+/g, ' '); renderItems(); }
   else if (e.target.id === 'nm') {
     /* a name stays on one line, including when a pasted one has line breaks or a keyboard's Enter arrives as text */
     const n = e.target;
@@ -623,6 +638,7 @@ function fitVV() {
   if (zoomed) {
     const y = pane.scrollTop;
     stopSlide(); touch = drag = null;
+    root.classList.remove('swiping');
     root.classList.add('zoomed');
     /* an active pinch can overrule this, so it's repeated for the first moments and when the fingers lift */
     let frames = 0;
