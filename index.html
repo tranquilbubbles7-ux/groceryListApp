@@ -103,6 +103,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .ph:has(img),.pv:has(img){background:var(--bg)}
 .ed{font-size:12px}
 .ed::after{content:"";position:absolute;inset:-10px}
+.ed{padding:0}
+.ed svg{display:block;width:1.3em;height:1.3em}
 .q{margin-left:7px;color:var(--accent);font-weight:800}
 .nt{display:block;font-size:13px;font-weight:400;line-height:1.2;color:var(--mute);margin-top:1px}
 .rt{min-width:0;overflow-wrap:anywhere}
@@ -334,12 +336,14 @@ window.addEventListener('resize', () => { measureTabs(); paintPill(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measureTabs(); paintPill(); });
 
 
+/* a drawn icon rather than a text symbol, so it sits in the middle of its circle. The view is centered on the pencil itself, which isn't quite centered in its own drawing. */
+const PENCIL = '<svg viewBox="-.33 .33 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.828 2.828 0 1 0-4-4L4 16v4"/><path d="M13.5 6.5l4 4"/></svg>';
 function tile(i) {
   const en = S.list.find(x => x.id === i.id), on = !!en;
   const ph = i.img ? `<img src="${esc(i.img)}" alt="" referrerpolicy="no-referrer">` : `<b>${esc(i.name.trim().charAt(0).toUpperCase())}</b>`;
   return `<div class="tile ${on ? 'on' : ''}">
     <button class="pick" data-act="toggle" data-id="${i.id}" aria-pressed="${on}"><span class="ph">${ph}</span><span class="nm">${esc(i.name)}</span></button>
-    <button class="ed" data-act="edit" data-id="${i.id}" aria-label="Edit ${esc(i.name)}">✎</button></div>`;
+    <button class="ed" data-act="edit" data-id="${i.id}" aria-label="Edit ${esc(i.name)}">${PENCIL}</button></div>`;
 }
 
 function render() { renderItems(); renderList(); }
@@ -606,10 +610,18 @@ $('#bf').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if 
 
 /* ---- events ---- */
 /* no long-press menus or image dragging, except the paste menu in fields you type in */
-/* tapping and holding an item opens its edit screen. Moving the finger, or adding a second one, means it's a scroll, swipe or pinch instead. */
-const HOLD_MS = 450;
+/* Tapping and holding an item opens its edit screen. It opens on Android's own long press, the same moment the phone vibrates.
+   Moving the finger, or adding a second one, means it's a scroll, swipe or pinch instead. */
+const HOLD_BACKUP_MS = 1200; /* only for a browser that never reports the long press */
 let hold = null;
 function endHold() { if (hold) { clearTimeout(hold.t); hold = null; } }
+function holdDone() {
+  const id = hold.id;
+  endHold();
+  touch = drag = null;
+  dragged = true; /* so lifting the finger doesn't also count as a tap */
+  openDlg(id);
+}
 document.addEventListener('pointerdown', endHold, true);
 document.addEventListener('pointerup', endHold, true);
 document.addEventListener('pointercancel', endHold, true);
@@ -618,14 +630,10 @@ document.addEventListener('pointermove', e => {
 }, true);
 $('#pItems').addEventListener('pointerdown', e => {
   const tile = e.target.closest('.tile');
-  if (!tile || !e.isPrimary || e.button) return;
-  const id = tile.querySelector('.pick').dataset.id;
-  hold = {x: e.clientX, y: e.clientY, t: setTimeout(() => {
-    hold = touch = drag = null;
-    dragged = true; /* so lifting the finger doesn't also count as a tap */
-    openDlg(id);
-  }, HOLD_MS)};
+  if (!tile || !e.isPrimary || e.pointerType !== 'touch') return;
+  hold = {id: tile.querySelector('.pick').dataset.id, x: e.clientX, y: e.clientY, t: setTimeout(holdDone, HOLD_BACKUP_MS)};
 });
+document.addEventListener('contextmenu', () => { if (hold) holdDone(); }, true);
 document.addEventListener('contextmenu', e => { if (!e.target.matches('input,textarea')) e.preventDefault(); });
 document.addEventListener('dragstart', e => e.preventDefault());
 document.addEventListener('click', e => {
