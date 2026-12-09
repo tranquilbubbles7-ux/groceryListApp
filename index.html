@@ -117,8 +117,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .pv img{width:100%;height:100%;object-fit:cover}
 .imgbtns{display:flex;flex-wrap:wrap;gap:6px}
 .dfoot{display:flex;gap:8px;align-items:center}
-/* the editor's Cancel and Delete item get the same rounded box as the other buttons */
-.dfoot .btn.ghost,.dfoot .btn.danger{background:var(--surface);border-color:var(--line)}
+/* the editor's Cancel, Delete item and Remove photo get the same rounded box as the other buttons */
+.dfoot .btn.ghost,.dfoot .btn.danger,#rmimg{background:var(--surface);border-color:var(--line)}
 .sp{flex:1}
 #us{flex-basis:100%;line-height:1.2}
 #us:empty{display:none}
@@ -186,7 +186,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <div class="pv" id="pv"></div>
       <div class="imgbtns">
         <button class="btn" id="pastebtn" type="button">Paste photo or link</button>
-        <button class="btn ghost" id="rmimg" type="button">Remove photo</button>
+        <button class="btn danger" id="rmimg" type="button">Remove photo</button>
         <div class="mute" id="us" role="status"></div>
       </div>
     </div>
