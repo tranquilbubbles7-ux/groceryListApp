@@ -21,7 +21,8 @@ async function saveFonts(cache) {
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.addAll(SHELL);
+    /* only files not saved yet. A saved page is replaced only by an update check, so the app always hears about it. */
+    await Promise.all(SHELL.map(async f => { if (!(await cache.match(f))) await cache.add(f); }));
     await saveFonts(cache).catch(() => {});
     await self.skipWaiting();
   })());
