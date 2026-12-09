@@ -12,9 +12,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef3ea;--surface:#fff;--ink:#1c2a21;--mute:#667568;--line:#d6ddd2;--accent:#1f6f4a;--on-accent:#fff;--danger:#b3322b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111912;--surface:#1b2620;--ink:#e8efe9;--mute:#9bab9f;--line:#2e3b33;--accent:#4fc08a;--on-accent:#0c1a12;--danger:#ef7a72;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#111912;--surface:#1b2620;--ink:#e8efe9;--mute:#9bab9f;--line:#2e3b33;--accent:#4fc08a;--on-accent:#0c1a12;--danger:#ef7a72;color-scheme:dark}
+:root{--bg:#eef3ea;--surface:#fff;--ink:#1c2a21;--mute:#667568;--line:#d6ddd2;--accent:#1f6f4a;--on-accent:#fff;--danger:#b3322b;--minus:#b3322b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111912;--surface:#1b2620;--ink:#e8efe9;--mute:#9bab9f;--line:#2e3b33;--accent:#4fc08a;--on-accent:#0c1a12;--danger:#ef7a72;--minus:#d9574e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111912;--surface:#1b2620;--ink:#e8efe9;--mute:#9bab9f;--line:#2e3b33;--accent:#4fc08a;--on-accent:#0c1a12;--danger:#ef7a72;--minus:#d9574e;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:border-box}
 /* app behavior: nothing can be selected or dragged, except text in fields you type in */
@@ -109,7 +109,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .ctl button{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--ink);font-weight:800;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
 /* a tap on plus or minus fills the circle briefly, then fades it back */
 @keyframes fillGreen{0%,30%{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}}
-@keyframes fillRed{0%,30%{background:var(--danger);border-color:var(--danger);color:var(--on-accent)}}
+@keyframes fillRed{0%,30%{background:var(--minus);border-color:var(--minus);color:var(--on-accent)}}
 .ctl button.flash[data-act=inc]{animation:fillGreen .4s ease-out}
 .ctl button.flash[data-act=dec]{animation:fillRed .4s ease-out}
 @media (max-width:520px){
