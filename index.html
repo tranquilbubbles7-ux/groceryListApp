@@ -106,8 +106,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .q{margin-left:7px;color:var(--accent);font-weight:800}
 .nt{display:block;font-size:13px;font-weight:400;line-height:1.2;color:var(--mute);margin-top:1px}
 .rt{min-width:0;overflow-wrap:anywhere}
-.ctl{display:flex;gap:6px;flex:none;margin:-6px 0}
-.ctl button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--ink);font-weight:800;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.ctl{display:flex;gap:6px;flex:none;margin:-5px 0}
+.ctl button{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--ink);font-weight:800;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
 /* a tap on plus or minus fills the circle briefly, then fades it back */
 @keyframes fillGreen{0%,30%{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}}
 @keyframes fillRed{0%,30%{background:var(--minus);border-color:var(--minus);color:var(--on-accent)}}
@@ -606,6 +606,26 @@ $('#bf').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if 
 
 /* ---- events ---- */
 /* no long-press menus or image dragging, except the paste menu in fields you type in */
+/* tapping and holding an item opens its edit screen. Moving the finger, or adding a second one, means it's a scroll, swipe or pinch instead. */
+const HOLD_MS = 450;
+let hold = null;
+function endHold() { if (hold) { clearTimeout(hold.t); hold = null; } }
+document.addEventListener('pointerdown', endHold, true);
+document.addEventListener('pointerup', endHold, true);
+document.addEventListener('pointercancel', endHold, true);
+document.addEventListener('pointermove', e => {
+  if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > LOCK_PX) endHold();
+}, true);
+$('#pItems').addEventListener('pointerdown', e => {
+  const tile = e.target.closest('.tile');
+  if (!tile || !e.isPrimary || e.button) return;
+  const id = tile.querySelector('.pick').dataset.id;
+  hold = {x: e.clientX, y: e.clientY, t: setTimeout(() => {
+    hold = touch = drag = null;
+    dragged = true; /* so lifting the finger doesn't also count as a tap */
+    openDlg(id);
+  }, HOLD_MS)};
+});
 document.addEventListener('contextmenu', e => { if (!e.target.matches('input,textarea')) e.preventDefault(); });
 document.addEventListener('dragstart', e => e.preventDefault());
 document.addEventListener('click', e => {
