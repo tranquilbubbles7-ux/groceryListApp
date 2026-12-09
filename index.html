@@ -29,7 +29,7 @@ const ownPage = window.caches ? caches.match('./').then(r => r ? r.text() : null
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef2f8;--surface:#ffffff;--ink:#141a2a;--mute:#66708a;--line:#dce3ee;--accent:#0095e0;--on-accent:#fff;--danger:#c62a2f;--minus:#f0307e;--acc2:#f0307e;--qbg:#ffe0ec;--tint:#e8eef8;--track:#e1e8f3;--deep:#005f91;--shadow:rgba(30,50,100,.28);--btn-hi:#1ab4ff;--btn-lo:#008fdb;--btn-edge:#006ba6;--btn-glow:rgba(0,170,255,.6);--on-btn:var(--ink);--sel-glow:0 3px 8px -3px rgba(0,170,255,.45);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#eef2f8;--surface:#ffffff;--ink:#141a2a;--mute:#66708a;--line:#dce3ee;--accent:#0095e0;--on-accent:#fff;--danger:#c62a2f;--minus:#f0307e;--acc2:#f0307e;--qbg:#ffe0ec;--tint:#e8eef8;--track:#e1e8f3;--deep:#005f91;--shadow:rgba(30,50,100,.28);--btn-hi:#1ab4ff;--btn-lo:#008fdb;--btn-edge:#006ba6;--btn-glow:rgba(0,170,255,.6);--on-btn:#fff;--sel-glow:0 3px 8px -3px rgba(0,170,255,.45);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 /* dark colours follow the phone, unless light or dark was picked with the switch beside the title */
 @media (prefers-color-scheme:dark){:root:not(.light){--bg:#0b0f19;--surface:#151b29;--ink:#d2d9e8;--mute:#8790a8;--line:#263048;--accent:#22d3ff;--on-accent:#031820;--danger:#f05a5a;--minus:#ff5fa2;--acc2:#ff5fa2;--qbg:#3a1426;--tint:#1d2536;--track:#1a2132;--deep:#b5f1ff;--shadow:rgba(0,0,0,.6);--btn-hi:#0b80b4;--btn-lo:#06618a;--btn-edge:#04496a;--btn-glow:rgba(34,211,255,.45);--on-btn:var(--ink);--sel-glow:0 0 8px -1px rgba(34,211,255,.5);color-scheme:dark}}
 :root.dark{--bg:#0b0f19;--surface:#151b29;--ink:#d2d9e8;--mute:#8790a8;--line:#263048;--accent:#22d3ff;--on-accent:#031820;--danger:#f05a5a;--minus:#ff5fa2;--acc2:#ff5fa2;--qbg:#3a1426;--tint:#1d2536;--track:#1a2132;--deep:#b5f1ff;--shadow:rgba(0,0,0,.6);--btn-hi:#0b80b4;--btn-lo:#06618a;--btn-edge:#04496a;--btn-glow:rgba(34,211,255,.45);--on-btn:var(--ink);--sel-glow:0 0 8px -1px rgba(34,211,255,.5);color-scheme:dark}
@@ -102,7 +102,7 @@ textarea{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--surf
 .ph b{font-size:34px;color:var(--mute);font-weight:800}
 /* every name gets room for two lines, and a longer one ends in "…", so all the tiles are the same height. An accent line as wide as the photo sits above it. */
 .nm{font-weight:600;font-size:14px;line-height:1.2;overflow-wrap:anywhere;padding:8px 2px 0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;min-height:calc(2.4em + 8px);position:relative}
-.nm::before{content:"";position:absolute;left:0;right:0;top:1px;height:3px;border-radius:2px;background:var(--accent)}
+.nm::before{content:"";position:absolute;left:0;right:0;top:1px;height:2px;border-radius:1px;background:var(--accent)}
 .ed{position:absolute;top:13px;right:13px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;display:grid;place-items:center;font-size:12px;padding:0}
 .ed::after{content:"";position:absolute;inset:-10px}
 .ed svg{display:block;width:1.3em;height:1.3em}
@@ -755,13 +755,18 @@ function fitVV() {
   if (!vv) return;
   const r = document.documentElement.style;
   r.setProperty('--vvh', vv.height + 'px'); r.setProperty('--vvt', vv.offsetTop + 'px');
-  const root = document.documentElement, zoomed = vv.scale > 1.01;
-  if (zoomed === root.classList.contains('zoomed')) return;
+  const root = document.documentElement, was = root.classList.contains('zoomed');
+  /* zooming in switches at once; zooming back out waits until the pinch is over and the page is fully back
+     to normal size, so the layout never changes under your fingers */
+  const zoomed = was ? !(vv.scale < 1.005 && fingers === 0) : vv.scale > 1.01;
+  if (zoomed === was) return;
   /* hand the scroll position between the tab and the page, so the content stays where it is on screen */
   const pane = panes[cur === 'list' ? 1 : 0];
   if (zoomed) {
     const y = pane.scrollTop;
     stopSlide(); touch = drag = null;
+    /* keep the tab its usual height, so the bottom bar stays put when the layout switches back */
+    pane.style.minHeight = pane.clientHeight + 'px';
     root.classList.add('zoomed');
     /* an active pinch can overrule this, so it's repeated for the first moments and when the fingers lift */
     let frames = 0;
@@ -771,10 +776,15 @@ function fitVV() {
   } else {
     const y = window.scrollY;
     root.classList.remove('zoomed');
+    pane.style.minHeight = '';
     pane.scrollTop = y;
     measureBar();
   }
 }
+/* fingers on the screen, so the switch back can wait for the pinch to end */
+let fingers = 0;
+const countFingers = e => { fingers = e.touches.length; if (!fingers) requestAnimationFrame(fitVV); };
+for (const t of ['touchstart', 'touchend', 'touchcancel']) document.addEventListener(t, countFingers, {capture: true, passive: true});
 if (vv) { vv.addEventListener('resize', fitVV); vv.addEventListener('scroll', fitVV); fitVV(); }
 
 /* offline support, and a request that the browser not clear this app's data when space runs low */
