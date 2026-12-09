@@ -54,6 +54,7 @@ main{flex:1;min-height:0;display:flex;overflow:hidden}
 .zoomed .pane[inert]{display:none}
 .zoomed header{animation:none;transform:none!important;will-change:auto}
 .pane{flex:0 0 100%;min-width:0;overflow-y:auto;will-change:transform;padding:calc(var(--hh,60px) + 4px) max(16px,calc((100% - 728px)/2)) 48px}
+#pItems{padding-bottom:24px}
 @media (pointer:coarse){.pane{scrollbar-width:none}.pane::-webkit-scrollbar{display:none}}
 button,input,textarea{font:inherit;color:inherit;touch-action:manipulation}
 a,button,input,textarea,label{-webkit-tap-highlight-color:transparent}
@@ -106,7 +107,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .nt{display:block;font-size:13px;font-weight:400;line-height:1.2;color:var(--mute);margin-top:1px}
 .rt{min-width:0;overflow-wrap:anywhere}
 .ctl{display:flex;gap:6px;flex:none;margin:-4px 0}
-.ctl button{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--ink);font-weight:800;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.ctl button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--ink);font-weight:800;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
 /* a tap on plus or minus fills the circle briefly, then fades it back */
 @keyframes fillGreen{0%,30%{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}}
 @keyframes fillRed{0%,30%{background:var(--minus);border-color:var(--minus);color:var(--on-accent)}}
@@ -115,6 +116,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 @media (max-width:520px){
  header{padding:10px 12px 6px}
  .pane{padding:calc(var(--hh,60px) + 4px) 12px 40px}
+ #pItems{padding-bottom:20px}
  .grid{grid-template-columns:repeat(4,1fr);gap:6px}
  .pick{padding:3px 3px 6px;gap:4px}
  .nm{font-size:12px;padding:0}
@@ -345,7 +347,7 @@ function showCount() {
   $('#cnt').textContent = S.list.reduce((n, x) => n + x.q, 0) || '';
   measureTabs(); paintPill();
 }
-/* A removed row starts leaving at once, tinted red, while the rows below close the gap.
+/* A removed row starts leaving at once, while the rows below close the gap.
    The list is only redrawn when no row is still leaving, so quick removals don't cut each other short. */
 const ROW_OUT_MS = 220;
 let rowsLeaving = 0;
@@ -359,8 +361,7 @@ function collapseRow(row) {
     paddingTop: [getComputedStyle(row).paddingTop, '0px'],
     paddingBottom: [getComputedStyle(row).paddingBottom, '0px'],
     borderBottomWidth: [getComputedStyle(row).borderBottomWidth, '0px'],
-    opacity: [1, 0],
-    backgroundColor: ['color-mix(in srgb, var(--minus) 30%, transparent)', 'transparent']
+    opacity: [1, 0]
   }, {duration: ROW_OUT_MS, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards'}).onfinish = () => {
     if (--rowsLeaving === 0 && row.isConnected) renderList();
   };
