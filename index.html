@@ -44,7 +44,7 @@ a,button,input,textarea,label{-webkit-tap-highlight-color:transparent}
 .btn.ghost{background:none}
 .btn.danger{color:var(--danger);border-color:transparent;background:none}
 .tools{display:flex;gap:8px;margin:6px 0 10px}
-input[type=text],input[type=url],textarea{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:11px 12px}
+input[type=text],textarea{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:11px 12px}
 textarea{display:block;width:100%;resize:none;overflow:hidden;line-height:1.35}
 .btn.primary[aria-disabled="true"]{background:var(--line);border-color:var(--line);color:var(--mute);cursor:not-allowed}
 #ne{color:var(--danger);font-weight:600;font-size:14px;text-align:right}
@@ -75,9 +75,9 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .pv{width:84px;height:84px;border-radius:12px;background:var(--line);display:grid;place-items:center;overflow:hidden;color:var(--mute);font-size:13px;flex:none}
 .pv img{width:100%;height:100%;object-fit:cover}
 .imgbtns{display:flex;flex-wrap:wrap;gap:6px}
-.addst{display:flex;gap:8px}
 .dfoot{display:flex;gap:8px;align-items:center}
 .sp{flex:1}
+#us{flex-basis:100%;line-height:1.2}
 #us:empty{display:none}
 #dt:focus{outline:none}
 .ph:has(img),.pv:has(img){background:var(--bg)}
@@ -122,16 +122,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <div class="imgrow">
       <div class="pv" id="pv"></div>
       <div class="imgbtns">
-        <label class="btn">Choose photo<input id="fi" type="file" accept="image/*" hidden></label>
-        <button class="btn" id="pastebtn" type="button">Paste photo</button>
+        <button class="btn" id="pastebtn" type="button">Paste photo or link</button>
         <button class="btn ghost" id="rmimg" type="button">Remove photo</button>
+        <div class="mute" id="us" role="status"></div>
       </div>
     </div>
-    <div class="addst">
-      <input id="iu" type="url" inputmode="url" placeholder="Or paste an image link" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
-      <button class="btn" id="useu" type="button">Use link</button>
-    </div>
-    <div class="mute" id="us" role="status"></div>
     <div id="ne" role="alert"></div>
     <div class="dfoot">
       <button class="btn danger" id="del" type="button">Delete item</button>
@@ -317,7 +312,8 @@ function openDlg(id) {
   const it = S.items.find(i => i.id === id);
   draft = it ? {id, name: it.name, img: it.img || ''} : {id: null, name: '', img: ''};
   $('#dt').textContent = it ? 'Edit item' : 'New item';
-  $('#nm').value = draft.name; $('#nt').value = it ? (it.note || '') : ''; $('#iu').value = ''; $('#us').textContent = ''; $('#ne').textContent = ''; syncSave();
+  $('#nm').value = draft.name; $('#nt').value = it ? (it.note || '') : ''; $('#us').textContent = ''; $('#ne').textContent = ''; syncSave();
+  $('#pastebtn').disabled = false; $('#pastebtn').textContent = 'Paste photo or link';
   const d = $('#del'); d.hidden = !it; d.textContent = 'Delete item'; delete d.dataset.arm;
   paintDlg(); $('#dlg').showModal(); fitNote();
   if (it) $('#dt').focus(); else $('#nm').focus();
@@ -368,19 +364,17 @@ function shrink(im) {
   if (alpha) { const w = c.toDataURL('image/webp', .85); return w.startsWith('data:image/webp') ? w : c.toDataURL('image/png'); }
   return c.toDataURL('image/jpeg', .8);
 }
-async function useLink() {
-  let u = $('#iu').value.trim(); if (!u) return;
+async function useLink(u) {
   const say = m => $('#us').textContent = m;
   if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u;
-  if (!/^https?:\/\//i.test(u)) { say('Use a link that starts with http or https.'); return; }
-  const b = $('#useu'); b.disabled = true; b.textContent = 'Loading…'; say('');
   try {
-    try { draft.img = shrink(await loadImg(u, true)); say('Photo added.'); }
-    catch (e) { await loadImg(u, false); draft.img = u; say('Added as a link. It will disappear if that site removes the image.'); }
-    $('#iu').value = ''; paintDlg();
-  } catch (e) { say('Couldn’t load an image from that link. Try opening the image by itself and copying that address.'); }
-  b.disabled = false; b.textContent = 'Use link';
+    try { draft.img = shrink(await loadImg(u, true)); say(''); }
+    catch (e) { await loadImg(u, false); draft.img = u; say('Added as a link, so it needs that site to stay up.'); }
+    paintDlg();
+  } catch (e) { say('Couldn’t load an image from that link.'); }
 }
+/* true if the text is a single web address, with or without the https:// */
+const looksLikeLink = t => /^(https?:\/\/)?[^\s/:]+\.[^\s]+$/i.test(t) || /^https?:\/\/\S+$/i.test(t);
 
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 /* phones send the image through the share sheet, so nothing lands in downloads; computers save a file */
@@ -465,17 +459,25 @@ document.addEventListener('paste', e => {
   const f = [...((e.clipboardData && e.clipboardData.files) || [])].find(x => x.type.startsWith('image/'));
   if (f) { e.preventDefault(); useFile(f); }
 });
-/* "Paste photo" button reads the clipboard directly (asks permission the first time) */
+/* the paste button reads the clipboard directly (asks permission the first time): an image first, then a link */
 if (!(navigator.clipboard && navigator.clipboard.read)) $('#pastebtn').hidden = true;
 $('#pastebtn').onclick = async () => {
-  const say = m => $('#us').textContent = m;
+  const say = m => $('#us').textContent = m, b = $('#pastebtn');
+  b.disabled = true; b.textContent = 'Pasting…'; say('');
   try {
-    for (const it of await navigator.clipboard.read()) {
+    const items = await navigator.clipboard.read();
+    let image, text = '';
+    for (const it of items) {
       const t = it.types.find(x => x.startsWith('image/'));
-      if (t) { useFile(await it.getType(t)); return; }
+      if (t && !image) image = await it.getType(t);
+      const tt = it.types.find(x => x === 'text/plain');
+      if (tt && !text) text = (await (await it.getType(tt)).text()).trim();
     }
-    say('No image on the clipboard. Copy an image first.');
-  } catch (e) { say('Couldn’t read the clipboard. Allow clipboard access and try again.'); }
+    if (image) await useFile(image);
+    else if (looksLikeLink(text)) await useLink(text);
+    else say('No image or image link on the clipboard.');
+  } catch (e) { say('Couldn’t read the clipboard. Allow access and try again.'); }
+  b.disabled = false; b.textContent = 'Paste photo or link';
 };
 
 /* ---- backup and restore ---- */
@@ -558,17 +560,11 @@ document.addEventListener('input', e => {
   else if (e.target.id === 'nm') { syncSave(); if ($('#nm').value.trim()) $('#ne').textContent = ''; }
   else if (e.target.id === 'nt') fitNote();
 });
-$('#useu').onclick = useLink;
-$('#iu').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); useLink(); } };
 $('#saveb').onclick = saveDlg;
 $('#cancel').onclick = () => $('#dlg').close();
 $('#nm').onkeydown = e => { if (e.key === 'Enter') saveDlg(); };
 $('#nt').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); saveDlg(); } };
 $('#rmimg').onclick = () => { draft.img = ''; paintDlg(); };
-$('#fi').onchange = async e => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  try { draft.img = await thumb(f); paintDlg(); } catch (err) { $('#us').textContent = 'Couldn’t read that image. Try a JPG or PNG.'; }
-};
 $('#del').onclick = () => {
   const b = $('#del');
   if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = 'Tap again to delete'; return; }
