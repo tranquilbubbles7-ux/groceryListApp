@@ -74,9 +74,9 @@ async function checkForUpdate(client) {
     const r = await fetch(f, {cache: 'no-cache'});
     if (r.ok) await cache.put(f, r);
   }));
-  if (before !== null && page !== before) client.postMessage('updated');
+  client.postMessage(before !== null && page !== before ? 'updated' : 'current');
 }
 
 self.addEventListener('message', e => {
-  if (e.data === 'check') e.waitUntil(checkForUpdate(e.source).catch(() => {}));
+  if (e.data === 'check') e.waitUntil(checkForUpdate(e.source).catch(() => e.source.postMessage('failed')));
 });

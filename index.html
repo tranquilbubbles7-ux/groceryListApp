@@ -381,7 +381,8 @@ function renderItems() {
     .sort((a, b) => cmp(a.name, b.name));
   $('#results').innerHTML = `${items.length ? `<div class="grid">${items.map(tile).join('')}</div>`
       : `<div class="empty"><p>${S.items.length ? 'No items match.' : 'No items yet. Add what you buy often, then tap it to put it on your list.'}</p></div>`}
-    <div class="bar">${S.items.length ? '<button class="btn ghost" data-act="export">Back up items</button>' : ''}<button class="btn ghost" data-act="import">Restore backup</button></div>`;
+    <div class="bar">${S.items.length ? '<button class="btn ghost" data-act="export">Back up items</button>' : ''}<button class="btn ghost" data-act="import">Restore backup</button></div>
+    <div class="bar" style="justify-content:center"><button class="btn ghost" data-act="update">Check for updates</button></div>`;
 }
 
 /* ---- item dialog ---- */
@@ -404,7 +405,7 @@ let neT;
 function syncSave() { $('#saveb').setAttribute('aria-disabled', $('#nm').value.trim() ? 'false' : 'true'); }
 function nameError() {
   const e = $('#ne'); e.textContent = 'Item name is required';
-  clearTimeout(neT); neT = setTimeout(() => e.textContent = '', 2500);
+  clearTimeout(neT); neT = setTimeout(() => e.textContent = '', 2000);
 }
 function saveDlg() {
   const name = $('#nm').value.trim();
@@ -670,6 +671,7 @@ document.addEventListener('click', e => {
   else if (a === 'save') saveList();
   else if (a === 'export') exportBackup();
   else if (a === 'import') $('#bf').click();
+  else if (a === 'update') checkNow();
   else if (a === 'new') openDlg(null);
   else if (a === 'edit') openDlg(id);
 });
@@ -726,16 +728,38 @@ function fitVV() {
 if (vv) { vv.addEventListener('resize', fitVV); vv.addEventListener('scroll', fitVV); fitVV(); }
 
 /* offline support, and a request that the browser not clear this app's data when space runs low */
+/* set while a check you asked for is running, so its answer is shown. A check that never answers gives up after a while. */
+let checking = null;
+const CHECK_GIVE_UP_MS = 10000;
+function askForCheck() {
+  const sw = navigator.serviceWorker;
+  if (!sw || !sw.controller) return false;
+  sw.controller.postMessage('check');
+  /* also picks up a changed sw.js */
+  sw.getRegistration().then(r => r && r.update()).catch(() => {});
+  return true;
+}
+function endCheck(m) { clearTimeout(checking); checking = null; if (m) toast(m); }
+/* the Check for updates button. Without the offline copy (opened as a file, say) it simply reloads. */
+function checkNow() {
+  if (checking) return;
+  if (!askForCheck()) { location.reload(); return; }
+  toast('Checking for updates…');
+  checking = setTimeout(() => endCheck('Couldn’t check for updates. Are you online?'), CHECK_GIVE_UP_MS);
+}
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
-  /* the app opens from its saved copy, then checks for a newer one and reloads unless you're mid-edit */
+  /* The app opens from its saved copy, then checks for a newer one and reloads. A check you didn't ask for waits if you're mid-edit. */
   navigator.serviceWorker.addEventListener('message', e => {
-    if (e.data !== 'updated' || $('#dlg').open || document.activeElement?.matches('textarea')) return;
+    if (e.data === 'current') { if (checking) endCheck('You have the latest version.'); return; }
+    if (e.data === 'failed') { if (checking) endCheck('Couldn’t check for updates. Are you online?'); return; }
+    if (e.data !== 'updated') return;
+    if (!checking && ($('#dlg').open || document.activeElement?.matches('textarea'))) return;
     location.reload();
   });
-  window.addEventListener('load', () => {
-    if (navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage('check');
-  });
+  window.addEventListener('load', askForCheck);
+  /* coming back to the app, from another app or the home screen, checks again */
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') askForCheck(); });
 }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
