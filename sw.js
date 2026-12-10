@@ -64,37 +64,54 @@ self.addEventListener('fetch', e => {
 
 /* GitHub Pages' servers keep handing out the old page for up to 10 minutes after a publish, whatever is added
    to the address. GitHub's API reads the page straight from the repository, so a check finds a new version at once.
-   The API allows 60 requests an hour from one network; past that, or away from GitHub Pages, the page is
-   fetched the usual way. */
+   The API allows only 60 requests an hour from one network, so checks the app makes by itself (on opening, or on
+   coming back to it) use it at most once every few minutes and otherwise skip, leaving the rest for the Update
+   button. They never fall back to GitHub Pages, whose old copy could replace a newer page the button saved.
+   The button falls back to GitHub Pages if the API can't answer, and that's also how checks work away from GitHub Pages. */
 const REPO = (() => {
   const user = self.location.hostname.match(/^([\w-]+)\.github\.io$/), repo = self.location.pathname.split('/')[1];
   return user && repo ? `${user[1]}/${repo}` : null;
 })();
-async function latestPage() {
+const AUTO_API_GAP_MS = 5 * 60 * 1000;
+let lastAutoApi = 0;
+/* the newest page, or null when a check the app made by itself is skipped */
+async function latestPage(asked) {
   if (REPO) {
+    if (!asked) {
+      if (Date.now() - lastAutoApi < AUTO_API_GAP_MS) return null;
+      lastAutoApi = Date.now();
+    }
     try {
-      const r = await fetch(`https://api.github.com/repos/${REPO}/contents/index.html?ref=main`,
+      /* the time in the address keeps GitHub's servers from answering with a copy they saved a minute ago */
+      const r = await fetch(`https://api.github.com/repos/${REPO}/contents/index.html?ref=main&t=${Date.now()}`,
         {cache: 'no-store', headers: {Accept: 'application/vnd.github.raw'}});
       if (r.ok) return await r.text();
     } catch (e) {}
+    if (!asked) return null;
   }
   const r = await fetch('./', {cache: 'no-store'});
   if (!r.ok) throw new Error('page not available');
   return r.text();
 }
-async function checkForUpdate(client) {
+async function checkForUpdate(client, asked) {
   const cache = await caches.open(CACHE);
   const old = await cache.match('./');
   const before = old ? await old.text() : null;
-  const page = await latestPage();
-  await cache.put('./', new Response(page, {headers: {'Content-Type': 'text/html; charset=utf-8'}}));
+  const page = await latestPage(asked);
+  if (page === null) { client.postMessage('current'); return; }
+  const changed = before !== null && page !== before;
+  if (page !== before) await cache.put('./', new Response(page, {headers: {'Content-Type': 'text/html; charset=utf-8'}}));
+  /* answered before the other files are refreshed, so a slow connection can't hold up the reload */
+  client.postMessage(changed ? 'updated' : 'current');
+  if (!asked && !changed) return;
   await Promise.all(SHELL.slice(1).map(async f => {
     const r = await fetch(f, {cache: 'no-store'}).catch(() => null);
     if (r && r.ok) await cache.put(f, r);
   }));
-  client.postMessage(before !== null && page !== before ? 'updated' : 'current');
 }
 
 self.addEventListener('message', e => {
-  if (e.data === 'check') e.waitUntil(checkForUpdate(e.source).catch(() => e.source.postMessage('failed')));
+  /* 'check' is the Update button; 'auto' is the app checking by itself */
+  if (e.data === 'check' || e.data === 'auto')
+    e.waitUntil(checkForUpdate(e.source, e.data === 'check').catch(() => e.source.postMessage('failed')));
 });

@@ -844,10 +844,10 @@ if (vv) { vv.addEventListener('resize', fitVV); vv.addEventListener('scroll', fi
 /* set while a check you asked for is running, so its answer is shown. A check that never answers gives up after a while. */
 let checking = null;
 const CHECK_GIVE_UP_MS = 10000;
-function askForCheck() {
+function askForCheck(asked) {
   const sw = navigator.serviceWorker;
   if (!sw || !sw.controller) return false;
-  sw.controller.postMessage('check');
+  sw.controller.postMessage(asked ? 'check' : 'auto');
   /* also picks up a changed sw.js */
   sw.getRegistration().then(r => r && r.update()).catch(() => {});
   return true;
@@ -856,7 +856,7 @@ function endCheck(m) { clearTimeout(checking); checking = null; if (m) toast(m);
 /* the Check for updates button. Without the offline copy (opened as a file, say) it simply reloads. */
 function checkNow() {
   if (checking) return;
-  if (!askForCheck()) { location.reload(); return; }
+  if (!askForCheck(true)) { location.reload(); return; }
   toast('Checking for updates…');
   checking = setTimeout(() => endCheck('Couldn’t check for updates. Are you online?'), CHECK_GIVE_UP_MS);
 }
@@ -882,7 +882,7 @@ if ('serviceWorker' in navigator) {
     if (!checking && ($('#dlg').open || document.activeElement?.matches('textarea'))) return;
     location.reload();
   });
-  window.addEventListener('load', askForCheck);
+  window.addEventListener('load', () => askForCheck());
   /* coming back to the app, from another app or the home screen, checks again */
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') askForCheck(); });
 }
