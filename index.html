@@ -74,7 +74,7 @@ button,textarea{font:inherit;color:inherit;touch-action:manipulation}
 a,button,textarea,label{-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 /* text fields: a slimmer ring that fades in */
-textarea{outline:2px solid transparent;outline-offset:1px;transition:outline-color .2s ease-out}
+textarea{outline:2px solid transparent;outline-offset:1px;transition:outline-color .1s ease-out}
 textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .btn{display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 14px;min-height:42px;border-radius:14px;font-weight:600;cursor:pointer;text-decoration:none}
 .btn.primary{background:linear-gradient(var(--btn-hi),var(--btn-lo));border-color:transparent;color:var(--on-btn);box-shadow:0 6px 12px -6px var(--btn-glow),inset 0 1px 0 rgba(255,255,255,.22)}
@@ -101,7 +101,7 @@ textarea{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--surf
 /* item tiles: soft raised cards. A picked one gets a green edge with a solid shadow under it, so it looks pressed up off the page. */
 .pick{width:100%;display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--surface);border:2px solid transparent;border-radius:16px;padding:6px 6px 9px;cursor:pointer;box-shadow:0 1px 0 rgba(0,0,0,.03),0 8px 14px -10px var(--shadow)}
 .tile.on .pick{border-color:var(--accent);box-shadow:0 2px 0 var(--accent),var(--sel-glow)}
-.pick{transition:border-color .2s ease-out,box-shadow .2s ease-out}
+.pick{transition:border-color .1s ease-out,box-shadow .1s ease-out}
 .ph{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--tint);display:grid;place-items:center}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .ph b{font-size:34px;color:var(--mute);font-weight:800}
@@ -152,7 +152,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 /* The bottom bar stays on screen at the bottom of each tab and slides with it when you swipe.
    With little on the tab it sits at the bottom; with a lot it rides along the bottom edge as you scroll. */
 /* New item and Pick items sink a little while pressed */
-.tools .btn,.empty .btn{transition:transform .06s,filter .06s,box-shadow .06s}
+.tools .btn,.empty .btn,#saveb{transition:transform .06s,filter .06s,box-shadow .06s}
 .tools .btn:active,.empty .btn:active,.btn.pressing{transform:translateY(2px) scale(.96);filter:brightness(.9);box-shadow:0 2px 6px -4px var(--btn-glow)}
 .empty .btn{padding:10px 26px}
 .dock:empty{display:none}
@@ -172,7 +172,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 /* New item's plus sits in a small tile of its own */
 .cta-chip{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none;background:var(--chip-fill);color:var(--chip-ink);box-shadow:inset 0 0 0 1.5px var(--cta-edge)}
 .btn .cta-chip svg{width:16px;height:16px;margin:0}
-.tools .btn.primary:active,.empty .btn.primary:active,.dock .btn.primary:active,.btn.primary.pressing{transform:translateY(2px);filter:brightness(.95);box-shadow:inset 0 0 0 1.5px var(--cta-edge),0 .5px 0 var(--cta-edge)}
+#saveb:not([aria-disabled="true"]){border:0;background:var(--cta-fill);color:var(--cta-ink);box-shadow:inset 0 0 0 1.5px var(--cta-edge),0 2.5px 0 var(--cta-edge),0 8px 16px -7px var(--btn-glow)}
+.tools .btn.primary:active,.empty .btn.primary:active,.dock .btn.primary:active,#saveb:not([aria-disabled="true"]):active,.btn.primary.pressing{transform:translateY(2px);filter:brightness(.95);box-shadow:inset 0 0 0 1.5px var(--cta-edge),0 .5px 0 var(--cta-edge)}
 @media (max-width:520px){
  header{padding:10px 12px 6px}
  .pane{padding:calc(var(--hh,60px) + 4px) 12px 0}
