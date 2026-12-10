@@ -62,19 +62,34 @@ self.addEventListener('fetch', e => {
   /* anything else, such as image links from other sites, goes straight to the network */
 });
 
-/* GitHub's servers can keep handing out an old copy for up to 10 minutes after a publish. A one-off
-   address (?fresh=…) can't be answered from any of those copies, so a just-published version isn't missed. */
-const fresh = f => fetch(`${f}${f.includes('?') ? '&' : '?'}fresh=${Date.now()}`, {cache: 'no-store'});
+/* GitHub Pages' servers keep handing out the old page for up to 10 minutes after a publish, whatever is added
+   to the address. GitHub's API reads the page straight from the repository, so a check finds a new version at once.
+   The API allows 60 requests an hour from one network; past that, or away from GitHub Pages, the page is
+   fetched the usual way. */
+const REPO = (() => {
+  const user = self.location.hostname.match(/^([\w-]+)\.github\.io$/), repo = self.location.pathname.split('/')[1];
+  return user && repo ? `${user[1]}/${repo}` : null;
+})();
+async function latestPage() {
+  if (REPO) {
+    try {
+      const r = await fetch(`https://api.github.com/repos/${REPO}/contents/index.html?ref=main`,
+        {cache: 'no-store', headers: {Accept: 'application/vnd.github.raw'}});
+      if (r.ok) return await r.text();
+    } catch (e) {}
+  }
+  const r = await fetch('./', {cache: 'no-store'});
+  if (!r.ok) throw new Error('page not available');
+  return r.text();
+}
 async function checkForUpdate(client) {
   const cache = await caches.open(CACHE);
   const old = await cache.match('./');
   const before = old ? await old.text() : null;
-  const res = await fresh('./');
-  if (!res.ok) { client.postMessage('failed'); return; }
-  const page = await res.clone().text();
-  await cache.put('./', res);
+  const page = await latestPage();
+  await cache.put('./', new Response(page, {headers: {'Content-Type': 'text/html; charset=utf-8'}}));
   await Promise.all(SHELL.slice(1).map(async f => {
-    const r = await fresh(f).catch(() => null);
+    const r = await fetch(f, {cache: 'no-store'}).catch(() => null);
     if (r && r.ok) await cache.put(f, r);
   }));
   client.postMessage(before !== null && page !== before ? 'updated' : 'current');
