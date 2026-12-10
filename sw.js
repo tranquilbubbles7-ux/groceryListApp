@@ -62,18 +62,20 @@ self.addEventListener('fetch', e => {
   /* anything else, such as image links from other sites, goes straight to the network */
 });
 
-/* 'no-cache' asks the server, so a just-published version isn't missed */
+/* GitHub's servers can keep handing out an old copy for up to 10 minutes after a publish. A one-off
+   address (?fresh=…) can't be answered from any of those copies, so a just-published version isn't missed. */
+const fresh = f => fetch(`${f}${f.includes('?') ? '&' : '?'}fresh=${Date.now()}`, {cache: 'no-store'});
 async function checkForUpdate(client) {
   const cache = await caches.open(CACHE);
   const old = await cache.match('./');
   const before = old ? await old.text() : null;
-  const res = await fetch('./', {cache: 'no-cache'});
-  if (!res.ok) return;
+  const res = await fresh('./');
+  if (!res.ok) { client.postMessage('failed'); return; }
   const page = await res.clone().text();
   await cache.put('./', res);
   await Promise.all(SHELL.slice(1).map(async f => {
-    const r = await fetch(f, {cache: 'no-cache'});
-    if (r.ok) await cache.put(f, r);
+    const r = await fresh(f).catch(() => null);
+    if (r && r.ok) await cache.put(f, r);
   }));
   client.postMessage(before !== null && page !== before ? 'updated' : 'current');
 }
