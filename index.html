@@ -29,10 +29,10 @@ const ownPage = window.caches ? caches.match('./').then(r => r ? r.text() : null
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef2f8;--surface:#ffffff;--ink:#141a2a;--mute:#66708a;--line:#dce3ee;--accent:#0095e0;--on-accent:#fff;--danger:#c62a2f;--minus:#f0307e;--acc2:#f0307e;--qbg:#ffe0ec;--tint:#e8eef8;--track:#e1e8f3;--deep:#005f91;--shadow:rgba(30,50,100,.28);--btn-hi:#1ab4ff;--btn-lo:#008fdb;--btn-edge:#006ba6;--btn-glow:rgba(0,170,255,.6);--on-btn:#fff;--sel-glow:0 3px 8px -3px rgba(0,170,255,.45);--ed-ink:#1680bd;--minus-bg:var(--tint);--glow-minus:#ff2448;--glow-plus:#0caf55;--ed-bg:#f8fafd;--ed-ring:0 0 0 1.5px #0d5a87,0 1px 6px rgba(30,50,100,.42);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#eef2f8;--surface:#ffffff;--ink:#141a2a;--mute:#66708a;--line:#dce3ee;--accent:#0095e0;--on-accent:#fff;--danger:#c62a2f;--minus:#f0307e;--acc2:#f0307e;--qbg:#ffe0ec;--tint:#e8eef8;--track:#e1e8f3;--deep:#005f91;--shadow:rgba(30,50,100,.28);--btn-hi:#1ab4ff;--btn-lo:#008fdb;--btn-edge:#006ba6;--btn-glow:rgba(0,170,255,.6);--on-btn:#fff;--sel-glow:0 3px 8px -3px rgba(0,170,255,.45);--ed-ink:#1680bd;--pill:var(--surface);--pill-ring:0 1px 3px var(--shadow);--minus-bg:var(--tint);--glow-minus:#ff2448;--glow-plus:#0caf55;--ed-bg:#f8fafd;--ed-ring:0 0 0 1.5px #0d5a87,0 1px 6px rgba(30,50,100,.42);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 /* dark colours follow the phone, unless light or dark was picked with the switch beside the title */
-@media (prefers-color-scheme:dark){:root:not(.light){--bg:#0b0f19;--surface:#151b29;--ink:#d2d9e8;--mute:#8790a8;--line:#263048;--accent:#22d3ff;--on-accent:#031820;--danger:#f05a5a;--minus:#ff5fa2;--acc2:#ff5fa2;--qbg:#3a1426;--tint:#1d2536;--track:#1a2132;--deep:#b5f1ff;--shadow:rgba(0,0,0,.6);--btn-hi:#0b80b4;--btn-lo:#06618a;--btn-edge:#04496a;--btn-glow:rgba(34,211,255,.45);--on-btn:var(--ink);--sel-glow:0 0 8px -1px rgba(34,211,255,.5);--ed-ink:#3cc4ea;--minus-bg:#2b3650;--glow-minus:#ff3355;--glow-plus:#22d872;--ed-bg:var(--surface);--ed-ring:0 1px 5px var(--shadow);color-scheme:dark}}
-:root.dark{--bg:#0b0f19;--surface:#151b29;--ink:#d2d9e8;--mute:#8790a8;--line:#263048;--accent:#22d3ff;--on-accent:#031820;--danger:#f05a5a;--minus:#ff5fa2;--acc2:#ff5fa2;--qbg:#3a1426;--tint:#1d2536;--track:#1a2132;--deep:#b5f1ff;--shadow:rgba(0,0,0,.6);--btn-hi:#0b80b4;--btn-lo:#06618a;--btn-edge:#04496a;--btn-glow:rgba(34,211,255,.45);--on-btn:var(--ink);--sel-glow:0 0 8px -1px rgba(34,211,255,.5);--ed-ink:#3cc4ea;--minus-bg:#2b3650;--glow-minus:#ff3355;--glow-plus:#22d872;--ed-bg:var(--surface);--ed-ring:0 1px 5px var(--shadow);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not(.light){--bg:#0b0f19;--surface:#151b29;--ink:#d2d9e8;--mute:#8790a8;--line:#263048;--accent:#22d3ff;--on-accent:#031820;--danger:#f05a5a;--minus:#ff5fa2;--acc2:#ff5fa2;--qbg:#3a1426;--tint:#1d2536;--track:#1a2132;--deep:#b5f1ff;--shadow:rgba(0,0,0,.6);--btn-hi:#0b80b4;--btn-lo:#06618a;--btn-edge:#04496a;--btn-glow:rgba(34,211,255,.45);--on-btn:var(--ink);--sel-glow:0 0 8px -1px rgba(34,211,255,.5);--ed-ink:#3cc4ea;--pill:#2b3a5a;--pill-ring:0 0 0 1px rgba(34,211,255,.45),0 2px 8px rgba(0,0,0,.5);--minus-bg:#2b3650;--glow-minus:#ff3355;--glow-plus:#22d872;--ed-bg:var(--surface);--ed-ring:0 1px 5px var(--shadow);color-scheme:dark}}
+:root.dark{--bg:#0b0f19;--surface:#151b29;--ink:#d2d9e8;--mute:#8790a8;--line:#263048;--accent:#22d3ff;--on-accent:#031820;--danger:#f05a5a;--minus:#ff5fa2;--acc2:#ff5fa2;--qbg:#3a1426;--tint:#1d2536;--track:#1a2132;--deep:#b5f1ff;--shadow:rgba(0,0,0,.6);--btn-hi:#0b80b4;--btn-lo:#06618a;--btn-edge:#04496a;--btn-glow:rgba(34,211,255,.45);--on-btn:var(--ink);--sel-glow:0 0 8px -1px rgba(34,211,255,.5);--ed-ink:#3cc4ea;--pill:#2b3a5a;--pill-ring:0 0 0 1px rgba(34,211,255,.45),0 2px 8px rgba(0,0,0,.5);--minus-bg:#2b3650;--glow-minus:#ff3355;--glow-plus:#22d872;--ed-bg:var(--surface);--ed-ring:0 1px 5px var(--shadow);color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}
 /* app behavior: nothing can be selected or dragged, except text in fields you type in */
 *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -52,6 +52,8 @@ h1{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:700;font-siz
  header{animation:barUp linear both;animation-timeline:--barItems;animation-range:0 var(--hh,60px)}
  .onlist header{animation-timeline:--barList}
  .swiping header{animation:none}
+ /* a tab too short to scroll has no scrolling for the bar to follow, so it stays in place */
+ .flatItems:not(.onlist) header,.flatList.onlist header{animation:none}
 }
 @keyframes barUp{from{transform:none}to{transform:translateY(calc(var(--hh,60px) * -1))}}
 /* the light/dark switch shows the mode a tap would switch to */
@@ -64,7 +66,7 @@ h1{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:700;font-siz
 @media (prefers-color-scheme:dark){:root:not(.light) .theme .sun{display:block}:root:not(.light) .theme .moon{display:none}}
 :root.dark .theme .sun{display:block}:root.dark .theme .moon{display:none}
 .tabs{pointer-events:auto;position:relative;display:flex;background:var(--track);border-radius:999px;padding:3px}
-#pill{position:absolute;top:3px;bottom:3px;left:0;border-radius:999px;background:var(--surface);box-shadow:0 1px 3px var(--shadow)}
+#pill{position:absolute;top:3px;bottom:3px;left:0;border-radius:999px;background:var(--pill);box-shadow:var(--pill-ring)}
 .tab{position:relative;border:0;background:none;color:var(--mute);font:inherit;font-weight:700;padding:10px 16px;border-radius:999px;cursor:pointer;text-decoration:none;transition:color .2s}
 .tab.on{color:var(--ink)}
 #cnt:not(:empty){display:inline-block;margin-left:6px;background:var(--acc2);color:#fff;border-radius:999px;font-size:12px;font-weight:800;line-height:1;padding:3px 6px;vertical-align:1px}
@@ -150,8 +152,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 /* The bottom bar stays on screen at the bottom of each tab and slides with it when you swipe.
    With little on the tab it sits at the bottom; with a lot it rides along the bottom edge as you scroll. */
 /* New item and Pick items sink a little while pressed */
-.tools .btn,.empty .btn{transition:transform .1s,filter .1s,box-shadow .1s}
-.tools .btn:active,.empty .btn:active{transform:translateY(2px) scale(.96);filter:brightness(.9);box-shadow:0 2px 6px -4px var(--btn-glow)}
+.tools .btn,.empty .btn{transition:transform .06s,filter .06s,box-shadow .06s}
+.tools .btn:active,.empty .btn:active,.btn.pressing{transform:translateY(2px) scale(.96);filter:brightness(.9);box-shadow:0 2px 6px -4px var(--btn-glow)}
 .empty .btn{padding:10px 26px}
 .dock:empty{display:none}
 .dock{position:sticky;bottom:0;z-index:2;margin-top:auto;display:flex;gap:8px;padding:10px 0 12px;max-width:440px;width:100%;align-self:center}
@@ -272,7 +274,18 @@ function measureBar() {
   document.documentElement.style.setProperty('--hh', barH + 'px');
   panes.forEach((p, i) => readBarScroll(i));
 }
-panes.forEach((p, i) => p.addEventListener('scroll', () => readBarScroll(i), {passive: true}));
+/* With too little on a tab to scroll, the browser stops moving the bar and could leave it hidden where it was last scrolled to.
+   Checked after each redraw, and on scrolling in case a photo loading in made the tab tall enough to scroll after all. */
+function checkFlat() {
+  let flat = false;
+  panes.forEach((p, i) => {
+    const f = p.scrollHeight <= p.clientHeight + 1;
+    document.documentElement.classList.toggle(i ? 'flatList' : 'flatItems', f);
+    if (f) { barUp[i] = 0; flat = true; }
+  });
+  if (flat) paintBar();
+}
+panes.forEach((p, i) => p.addEventListener('scroll', () => { readBarScroll(i); checkFlat(); }, {passive: true}));
 function moveStrip(f) {
   stripAt = f;
   panes.forEach(p => p.style.transform = `translateX(${-f * 100}%)`);
@@ -388,13 +401,33 @@ strip.addEventListener('touchmove', e => {
   const t = e.touches[0];
   if (drag || Math.abs(t.clientX - touch.x) > Math.abs(t.clientY - touch.y)) e.preventDefault();
 }, {passive: false});
+/* The browser waits a moment before showing a touched button as pressed, so a quick tap on New item or Pick items
+   barely showed it. They show it the moment the finger lands instead, for at least a short while, and not for a scroll. */
+const PRESS_MIN_MS = 140;
+let pressed = null;
+function unpress() {
+  if (!pressed) return;
+  const {b, t} = pressed;
+  pressed = null;
+  setTimeout(() => b.classList.remove('pressing'), Math.max(0, PRESS_MIN_MS - (performance.now() - t)));
+}
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.tools .btn, .empty .btn');
+  if (!b || !e.isPrimary) return;
+  b.classList.add('pressing');
+  pressed = {b, t: performance.now(), x: e.clientX, y: e.clientY};
+}, true);
+document.addEventListener('pointermove', e => {
+  if (pressed && Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) > LOCK_PX) { pressed.b.classList.remove('pressing'); pressed = null; }
+}, true);
+for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, unpress, true);
 strip.addEventListener('pointerup', e => endTouch(e, false));
 strip.addEventListener('pointercancel', e => endTouch(e, true));
 /* focusing a field can make the browser scroll this box; the panes are what actually move */
 strip.addEventListener('scroll', () => { strip.scrollLeft = 0; }, {passive: true});
 measureBar();
 new ResizeObserver(measureBar).observe(bar);
-window.addEventListener('resize', () => { measureTabs(); paintPill(); });
+window.addEventListener('resize', () => { measureTabs(); paintPill(); checkFlat(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measureTabs(); paintPill(); });
 
 /* a drawn icon rather than a text symbol, placed by eye: exact centering makes a diagonal pencil look too far left, so it sits slightly right of center. */
@@ -439,6 +472,7 @@ function renderList() {
       ? `<div class="sheet">${names.map(i => `<div class="row"><div class="rt">${esc(i.name)}${i.q > 1 ? `<span class="q">×${i.q}</span>` : ''}${i.note ? `<span class="nt">${esc(i.note)}</span>` : ''}</div><div class="ctl"><button data-act="dec" data-id="${i.id}" aria-label="One fewer ${esc(i.name)}">−</button><button data-act="inc" data-id="${i.id}" aria-label="One more ${esc(i.name)}">+</button></div></div>`).join('')}</div>
          <div class="dock"><button class="btn primary" data-act="save">${SEND_ICON}${canSend ? 'Send list' : 'Save list'}</button><button class="btn" data-act="clear">Clear list</button></div>`
       : `<div class="empty"><p>Your list is empty.</p><button class="btn primary" data-act="pick">Pick items</button></div>`;
+  checkFlat();
 }
 function renderItems() {
   /* the search box is only built once. Rebuilding it on every letter would reset the cursor and the keyboard's word suggestions. */
@@ -450,6 +484,7 @@ function renderItems() {
   $('#results').innerHTML = `${items.length ? `<div class="grid">${items.map(tile).join('')}</div>`
       : `<div class="empty"><p>${S.items.length ? 'No items match.' : 'No items yet. Add what you buy often, then tap it to put it on your list.'}</p></div>`}`;
   $('#dockItems').innerHTML = `${S.items.length ? '<button class="btn" data-act="export">Backup</button>' : ''}<button class="btn" data-act="import">Restore</button><button class="btn" data-act="update">Update</button>`;
+  checkFlat();
 }
 
 function toggleMode() {
