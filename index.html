@@ -592,9 +592,12 @@ async function listBlob() {
     const h = RP + lines.length * NL + RP + 1; H += h; return {lines, h};
   });
   H += 4;
-  c.width = W * s; c.height = Math.ceil(H * s);
+  /* the image ends at the right edge of the longest line, with the same margin as on the left, so the row lines stop where the text does */
+  const textW = Math.ceil(Math.max(1, ...laid.flatMap(r => r.lines.map(l => l.length ? l[l.length - 1].x + l[l.length - 1].w : 0))));
+  const CW = pad + textW + pad;
+  c.width = CW * s; c.height = Math.ceil(H * s);
   x.scale(s, s);
-  x.fillStyle = col('--surface'); x.fillRect(0, 0, W, Math.ceil(H));
+  x.fillStyle = col('--surface'); x.fillRect(0, 0, CW, Math.ceil(H));
   x.textBaseline = 'alphabetic';
   let y = 4;
   laid.forEach((r, idx) => {
@@ -610,7 +613,7 @@ async function listBlob() {
         } else { x.fillStyle = col(p.c); x.fillText(p.t, pad + p.x, base); }
       }
     });
-    if (idx < laid.length - 1) { x.fillStyle = col('--line'); x.fillRect(pad, y + r.h - 1, maxW, 1); }
+    if (idx < laid.length - 1) { x.fillStyle = col('--line'); x.fillRect(pad, y + r.h - 1, textW, 1); }
     y += r.h;
   });
   return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(), 'image/png'));
