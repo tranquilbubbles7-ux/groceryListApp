@@ -29,10 +29,10 @@ const ownPage = window.caches ? caches.match('./').then(r => r ? r.text() : null
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef2f8;--surface:#ffffff;--ink:#141a2a;--mute:#66708a;--line:#dce3ee;--accent:#0095e0;--on-accent:#fff;--danger:#c62a2f;--minus:#f0307e;--acc2:#f0307e;--qbg:#ffe0ec;--tint:#e8eef8;--track:#e1e8f3;--deep:#005f91;--shadow:rgba(30,50,100,.28);--btn-hi:#1ab4ff;--btn-lo:#008fdb;--btn-edge:#006ba6;--btn-glow:rgba(0,170,255,.6);--on-btn:#fff;--sel-glow:0 3px 8px -3px rgba(0,170,255,.45);--ed-ink:#1680bd;--pill:var(--surface);--pill-ring:0 0 0 1px rgba(0,0,0,.85),0 1px 3px var(--shadow);--minus-bg:var(--tint);--glow-minus:#ff2448;--glow-plus:#0caf55;--ed-bg:#f8fafd;--ed-ring:0 0 0 1.5px #0d5a87,0 1px 6px rgba(30,50,100,.42);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#eef2f8;--surface:#ffffff;--ink:#141a2a;--mute:#66708a;--line:#dce3ee;--accent:#0095e0;--on-accent:#fff;--danger:#c62a2f;--minus:#f0307e;--acc2:#f0307e;--qbg:#ffe0ec;--tint:#e8eef8;--track:#e1e8f3;--deep:#005f91;--shadow:rgba(30,50,100,.28);--btn-hi:#1ab4ff;--btn-lo:#008fdb;--btn-edge:#006ba6;--btn-glow:rgba(0,170,255,.6);--on-btn:#fff;--sel-glow:0 3px 8px -3px rgba(0,170,255,.45);--ed-ink:#1680bd;--cta-fill:#e6f4fc;--cta-ink:#006ba6;--cta-edge:#005279;--send-fill:var(--accent);--send-ink:#fff;--chip-fill:var(--accent);--chip-ink:#fff;--pill:var(--surface);--pill-ring:0 0 0 1px rgba(0,0,0,.85),0 1px 3px var(--shadow);--minus-bg:var(--tint);--glow-minus:#ff2448;--glow-plus:#0caf55;--ed-bg:#f8fafd;--ed-ring:0 0 0 1.5px #0d5a87,0 1px 6px rgba(30,50,100,.42);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 /* dark colours follow the phone, unless light or dark was picked with the switch beside the title */
-@media (prefers-color-scheme:dark){:root:not(.light){--bg:#0b0f19;--surface:#151b29;--ink:#d2d9e8;--mute:#8790a8;--line:#263048;--accent:#22d3ff;--on-accent:#031820;--danger:#f05a5a;--minus:#ff5fa2;--acc2:#ff5fa2;--qbg:#3a1426;--tint:#1d2536;--track:#1a2132;--deep:#b5f1ff;--shadow:rgba(0,0,0,.6);--btn-hi:#0b80b4;--btn-lo:#06618a;--btn-edge:#04496a;--btn-glow:rgba(34,211,255,.45);--on-btn:var(--ink);--sel-glow:0 0 8px -1px rgba(34,211,255,.5);--ed-ink:#3cc4ea;--pill:#2b3a5a;--pill-ring:0 0 0 1px rgba(34,211,255,.45),0 2px 8px rgba(0,0,0,.5);--minus-bg:#2b3650;--glow-minus:#ff3355;--glow-plus:#22d872;--ed-bg:var(--surface);--ed-ring:0 1px 5px var(--shadow);color-scheme:dark}}
-:root.dark{--bg:#0b0f19;--surface:#151b29;--ink:#d2d9e8;--mute:#8790a8;--line:#263048;--accent:#22d3ff;--on-accent:#031820;--danger:#f05a5a;--minus:#ff5fa2;--acc2:#ff5fa2;--qbg:#3a1426;--tint:#1d2536;--track:#1a2132;--deep:#b5f1ff;--shadow:rgba(0,0,0,.6);--btn-hi:#0b80b4;--btn-lo:#06618a;--btn-edge:#04496a;--btn-glow:rgba(34,211,255,.45);--on-btn:var(--ink);--sel-glow:0 0 8px -1px rgba(34,211,255,.5);--ed-ink:#3cc4ea;--pill:#2b3a5a;--pill-ring:0 0 0 1px rgba(34,211,255,.45),0 2px 8px rgba(0,0,0,.5);--minus-bg:#2b3650;--glow-minus:#ff3355;--glow-plus:#22d872;--ed-bg:var(--surface);--ed-ring:0 1px 5px var(--shadow);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not(.light){--bg:#0b0f19;--surface:#151b29;--ink:#d2d9e8;--mute:#8790a8;--line:#263048;--accent:#22d3ff;--on-accent:#031820;--danger:#f05a5a;--minus:#ff5fa2;--acc2:#ff5fa2;--qbg:#3a1426;--tint:#1d2536;--track:#1a2132;--deep:#b5f1ff;--shadow:rgba(0,0,0,.6);--btn-hi:#0b80b4;--btn-lo:#06618a;--btn-edge:#04496a;--btn-glow:rgba(34,211,255,.45);--on-btn:var(--ink);--sel-glow:0 0 8px -1px rgba(34,211,255,.5);--ed-ink:#3cc4ea;--cta-fill:var(--surface);--cta-ink:var(--accent);--cta-edge:var(--accent);--send-fill:linear-gradient(var(--btn-hi),var(--btn-lo));--send-ink:var(--on-btn);--chip-fill:transparent;--chip-ink:var(--accent);--pill:#2b3a5a;--pill-ring:0 0 0 1px rgba(34,211,255,.45),0 2px 8px rgba(0,0,0,.5);--minus-bg:#2b3650;--glow-minus:#ff3355;--glow-plus:#22d872;--ed-bg:var(--surface);--ed-ring:0 1px 5px var(--shadow);color-scheme:dark}}
+:root.dark{--bg:#0b0f19;--surface:#151b29;--ink:#d2d9e8;--mute:#8790a8;--line:#263048;--accent:#22d3ff;--on-accent:#031820;--danger:#f05a5a;--minus:#ff5fa2;--acc2:#ff5fa2;--qbg:#3a1426;--tint:#1d2536;--track:#1a2132;--deep:#b5f1ff;--shadow:rgba(0,0,0,.6);--btn-hi:#0b80b4;--btn-lo:#06618a;--btn-edge:#04496a;--btn-glow:rgba(34,211,255,.45);--on-btn:var(--ink);--sel-glow:0 0 8px -1px rgba(34,211,255,.5);--ed-ink:#3cc4ea;--cta-fill:var(--surface);--cta-ink:var(--accent);--cta-edge:var(--accent);--send-fill:linear-gradient(var(--btn-hi),var(--btn-lo));--send-ink:var(--on-btn);--chip-fill:transparent;--chip-ink:var(--accent);--pill:#2b3a5a;--pill-ring:0 0 0 1px rgba(34,211,255,.45),0 2px 8px rgba(0,0,0,.5);--minus-bg:#2b3650;--glow-minus:#ff3355;--glow-plus:#22d872;--ed-bg:var(--surface);--ed-ring:0 1px 5px var(--shadow);color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}
 /* app behavior: nothing can be selected or dragged, except text in fields you type in */
 *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -160,6 +160,15 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .dock .btn.primary{flex:1.6;background:linear-gradient(var(--btn-hi),var(--btn-lo));border-color:var(--btn-lo);color:var(--on-btn);box-shadow:0 3px 0 var(--btn-edge),0 6px 16px -8px var(--btn-glow)}
 .dock .btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
 .dock .btn.primary:active{box-shadow:0 1px 0 var(--btn-edge)}
+/* New item, Pick items and Send list: a neon outline on a thin raised edge of the same colour. Send list is filled, as the main action. */
+.tools .btn.primary,.empty .btn.primary,.dock .btn.primary{border:0;background:var(--cta-fill);color:var(--cta-ink);box-shadow:inset 0 0 0 1.5px var(--cta-edge),0 2.5px 0 var(--cta-edge),0 8px 16px -7px var(--btn-glow)}
+.dock .btn.primary{background:var(--send-fill);color:var(--send-ink)}
+.tools .btn.primary{padding:0 14px 0 7px;gap:8px}
+.empty .btn.primary{gap:0}
+/* New item's plus sits in a small tile of its own */
+.cta-chip{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none;background:var(--chip-fill);color:var(--chip-ink);box-shadow:inset 0 0 0 1.5px var(--cta-edge)}
+.btn .cta-chip svg{width:16px;height:16px;margin:0}
+.tools .btn.primary:active,.empty .btn.primary:active,.dock .btn.primary:active,.btn.primary.pressing{transform:translateY(2px);filter:brightness(.95);box-shadow:inset 0 0 0 1.5px var(--cta-edge),0 .5px 0 var(--cta-edge)}
 @media (max-width:520px){
  header{padding:10px 12px 6px}
  .pane{padding:calc(var(--hh,60px) + 4px) 12px 0}
@@ -446,6 +455,8 @@ function collapseRow(row) {
     if (--rowsLeaving === 0 && row.isConnected) renderList();
   };
 }
+const PLUS_ICON = '<span class="cta-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>';
+const CART_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h2l2.4 10.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 9H6.2"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>';
 const SEND_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>';
 function renderList() {
   showCount();
@@ -453,11 +464,11 @@ function renderList() {
   $('#pList').innerHTML = names.length
       ? `<div class="sheet">${names.map(i => `<div class="row"><div class="rt">${esc(i.name)}${i.q > 1 ? `<span class="q">×${i.q}</span>` : ''}${i.note ? `<span class="nt">${esc(i.note)}</span>` : ''}</div><div class="ctl"><button data-act="dec" data-id="${i.id}" aria-label="One fewer ${esc(i.name)}">−</button><button data-act="inc" data-id="${i.id}" aria-label="One more ${esc(i.name)}">+</button></div></div>`).join('')}</div>
          <div class="dock"><button class="btn primary" data-act="save">${SEND_ICON}${canSend ? 'Send list' : 'Save list'}</button><button class="btn" data-act="clear">Clear list</button></div>`
-      : `<div class="empty"><p>Your list is empty.</p><button class="btn primary" data-act="pick">Pick items</button></div>`;
+      : `<div class="empty"><p>Your list is empty.</p><button class="btn primary" data-act="pick">${CART_ICON}Pick items</button></div>`;
 }
 function renderItems() {
   /* the search box is only built once. Rebuilding it on every letter would reset the cursor and the keyboard's word suggestions. */
-  if (!$('#q')) $('#pItems').innerHTML = `<div class="tools"><textarea id="q" rows="1" wrap="off" placeholder="Search items" aria-label="Search items" autocomplete="off" enterkeyhint="search"></textarea><button class="btn primary" data-act="new">New item</button></div><div id="results"></div><div class="dock" id="dockItems"></div><div id="sb"></div>`;
+  if (!$('#q')) $('#pItems').innerHTML = `<div class="tools"><textarea id="q" rows="1" wrap="off" placeholder="Search items" aria-label="Search items" autocomplete="off" enterkeyhint="search"></textarea><button class="btn primary" data-act="new">${PLUS_ICON}New item</button></div><div id="results"></div><div class="dock" id="dockItems"></div><div id="sb"></div>`;
   if ($('#q').value !== q) $('#q').value = q;
   const items = S.items
     .filter(i => i.name.toLowerCase().includes(q.toLowerCase()))
