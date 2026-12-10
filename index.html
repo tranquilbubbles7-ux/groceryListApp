@@ -73,6 +73,9 @@ main{flex:1;min-height:0;display:flex;overflow:hidden}
 button,textarea{font:inherit;color:inherit;touch-action:manipulation}
 a,button,textarea,label{-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* text fields: a slimmer ring that fades in */
+textarea{outline:2px solid transparent;outline-offset:1px;transition:outline-color .2s ease-out}
+textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .btn{display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 14px;min-height:42px;border-radius:14px;font-weight:600;cursor:pointer;text-decoration:none}
 .btn.primary{background:linear-gradient(var(--btn-hi),var(--btn-lo));border-color:transparent;color:var(--on-btn);box-shadow:0 6px 12px -6px var(--btn-glow),inset 0 1px 0 rgba(255,255,255,.22)}
 .btn.primary[aria-disabled="true"]{background:var(--line);color:var(--mute);box-shadow:none;cursor:not-allowed}
@@ -98,6 +101,7 @@ textarea{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--surf
 /* item tiles: soft raised cards. A picked one gets a green edge with a solid shadow under it, so it looks pressed up off the page. */
 .pick{width:100%;display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--surface);border:2px solid transparent;border-radius:16px;padding:6px 6px 9px;cursor:pointer;box-shadow:0 1px 0 rgba(0,0,0,.03),0 8px 14px -10px var(--shadow)}
 .tile.on .pick{border-color:var(--accent);box-shadow:0 2px 0 var(--accent),var(--sel-glow)}
+.pick{transition:border-color .2s ease-out,box-shadow .2s ease-out}
 .ph{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--tint);display:grid;place-items:center}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .ph b{font-size:34px;color:var(--mute);font-weight:800}
