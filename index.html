@@ -190,7 +190,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
  .dfoot{flex-wrap:wrap}
 }
 [hidden]{display:none!important}
-#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:50;font-weight:600;max-width:90%}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:50;font-weight:600;font-size:14.5px;width:max-content;max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -250,7 +250,7 @@ function toast(m) {
 }
 function persist() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); }
-  catch (e) { toast('Couldn’t save. Storage is full or blocked; try removing some photos.'); }
+  catch (e) { toast('Storage is full. Try removing some photos.'); }
   noteItems();
 }
 /* A short fingerprint of the items (names, notes and photos, not the list), saved with each backup.
@@ -717,12 +717,12 @@ function parseBackup(text) {
 async function importBackup(f) {
   let next;
   try { next = parseBackup(await f.text()); } catch (e) {}
-  if (!next) { toast('That file isn’t a grocery list backup.'); return; }
+  if (!next) { toast('That file isn’t a grocery backup.'); return; }
   const n = next.items.length, plural = c => `${c} item${c === 1 ? '' : 's'}`;
   if (S.items.length && !confirm(`Replace your ${plural(S.items.length)} with the ${plural(n)} in this backup? Your current items and list will be lost.`)) return;
   /* written before S changes, so a failed save leaves the current data untouched */
   try { localStorage.setItem(KEY, JSON.stringify(next)); }
-  catch (e) { toast('Couldn’t restore. Storage is full or blocked.'); return; }
+  catch (e) { toast('Couldn’t restore. Storage is full.'); return; }
   /* the items now match the backup file, so there's nothing new to back up */
   S = next; q = ''; sig = itemsSig(); markBackedUp(); render();
   toast(`Restored ${plural(n)}.`);
@@ -882,7 +882,7 @@ function checkNow() {
   if (checking) return;
   if (!askForCheck(true)) { location.reload(); return; }
   toast('Checking for updates…');
-  checking = setTimeout(() => endCheck('Couldn’t check for updates. Are you online?'), CHECK_GIVE_UP_MS);
+  checking = setTimeout(() => endCheck('Couldn’t check. Are you online?'), CHECK_GIVE_UP_MS);
 }
 /* set when a newer version has been saved, and cleared once the app has opened it and said so */
 const UPDATED_KEY = 'grocery-updated';
@@ -893,12 +893,12 @@ async function outdated(found) {
     return own == null || !saved ? found === 'updated' : (await saved.text()) !== own;
   } catch (e) { return found === 'updated'; }
 }
-try { if (localStorage.getItem(UPDATED_KEY)) { localStorage.removeItem(UPDATED_KEY); toast('App updated to the latest version.'); } } catch (e) {}
+try { if (localStorage.getItem(UPDATED_KEY)) { localStorage.removeItem(UPDATED_KEY); toast('Updated to the latest version.'); } } catch (e) {}
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
   /* The app opens from its saved copy, then checks for a newer one and reloads. A check you didn't ask for waits if you're mid-edit. */
   navigator.serviceWorker.addEventListener('message', async e => {
-    if (e.data === 'failed') { if (checking) endCheck('Couldn’t check for updates. Are you online?'); return; }
+    if (e.data === 'failed') { if (checking) endCheck('Couldn’t check. Are you online?'); return; }
     if (e.data !== 'current' && e.data !== 'updated') return;
     if (!(await outdated(e.data))) { if (checking) endCheck('You have the latest version.'); return; }
     /* noted first, so the message shows when the new version opens, whether that's now or, if you're mid-edit, next time */
